@@ -72,6 +72,14 @@
     "type": "進擊"
   },
   {
+    "id": "freya",
+    "name": "緋亞",
+    "image": "https://img.gamewith.jp/img/1f90476b408f5c2c78cbc1cc41180515.png",
+    "weapon": "大劍",
+    "element": "火",
+    "type": "控場"
+  },
+  {
     "id": "midori",
     "name": "彌多律",
     "image": "https://img.gamewith.jp/img/9d1497be7cea177f0a21aca743a2121a.png",
@@ -126,6 +134,14 @@
     "weapon": "弓",
     "element": "雷",
     "type": "進擊"
+  },
+  {
+    "id": "stylia",
+    "name": "絲特莉雅",
+    "image": "https://img.gamewith.jp/img/95c6e406fde04c5704cc1c82ef3e08bc.png",
+    "weapon": "弓",
+    "element": "冰",
+    "type": "輔助"
   },
   {
     "id": "luxheart",

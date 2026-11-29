@@ -209,30 +209,10 @@ for r in sorted(mon_rows, key=lambda x: x['order']):
     })
 mon_by_id = {m['id']: m for m in monsters}
 
-# 來源網站的圖示錯誤：融光種大凶豺龍 用的是 融光種大凶顎龍 的圖示（兩張檔案完全相同）。
-# 先改用一般 大凶豺龍 的圖示（至少是同一隻魔物）；畫面上會優先用下面的繪影圖示。
-IMAGE_OVERRIDES = {'radiant-great-jagras': 'great-jagras'}
-for mid, src in IMAGE_OVERRIDES.items():
-    if mid in mon_by_id and src in mon_by_id:
-        print('NOTE image override', mid, '->', src)
-        mon_by_id[mid]['image'] = mon_by_id[src]['image']
-
-# 繪影（visages）圖示：圖示畫在一張紙上（JPEG，紙有紫／金／藍三種顏色）。
-# 為了外觀一致，網站平常用魔物列表的透明底圖示；只有列表圖示有錯的魔物才改用繪影圖示。
-USE_VISAGE = {'radiant-great-jagras'}
-vs_path = os.path.join(RAW, 'visages.html')
-visage_img = {}
-if os.path.exists(vs_path):
-    vs = rsc(vs_path)
-    vi = vs.find('"rows":[{"slug"') + len('"rows":')
-    vis_rows, _ = json.JSONDecoder().raw_decode(vs, vi)
-    visage_img = {r['slug']: r['image'] for r in vis_rows}
-else:
-    print('WARN visages.html not found, run fetch_pages.py')
+# 魔物圖示一律使用 GameWith「魔物一覽」的圖片。
+# 融光種大凶豺龍曾因來源圖示錯誤而改用一般種／繪影圖；來源修正後不再覆寫。
 for m in monsters:
-    m['visage'] = visage_img.get(m['id']) if m['id'] in USE_VISAGE else None
-    if m['id'] in USE_VISAGE:
-        print('NOTE use visage image', m['id'], m['visage'] or '(WARN not found)')
+    m['visage'] = None
 
 # 來源網站的連結錯誤：融光種大凶顎龍套裝 連到小型的「融光種凶顎龍」，素材全是「融光種大凶顎龍的…」
 MONSTER_OVERRIDES = {'radiant-great-girros': 'radiant-great-girros'}

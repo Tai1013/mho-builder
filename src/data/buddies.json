@@ -36,6 +36,12 @@
     "type": "控場"
   },
   {
+    "id": "aryo",
+    "name": "捷塔",
+    "image": "https://img.gamewith.jp/img/1d552c0343fe5eb65afb4c339d33b25c.png",
+    "type": "控場"
+  },
+  {
     "id": "nailu",
     "name": "納伊魯",
     "image": "https://img.gamewith.jp/img/f0e7a7a4fe59deee770dea2d4d802df5.png",
@@ -45,6 +51,12 @@
     "id": "pheasant",
     "name": "雉子",
     "image": "https://img.gamewith.jp/img/6ead107c95a50cb5d6058c20adad1d33.png",
+    "type": "輔助"
+  },
+  {
+    "id": "elwin",
+    "name": "艾爾溫",
+    "image": "https://img.gamewith.jp/img/e89c5b9642a1468f15ff46e4cea00477.png",
     "type": "輔助"
   },
   {
