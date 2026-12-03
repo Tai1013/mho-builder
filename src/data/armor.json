@@ -42032,5 +42032,152 @@
       "radiant-pink-rathian",
       "radiant-rathian"
     ]
+  },
+  {
+    "id": "radiant-black-diablos",
+    "name": "融光種黑角龍套裝",
+    "monster": {
+      "id": "radiant-black-diablos",
+      "name": "融光種黑角龍"
+    },
+    "setSkill": "radiant-black-diablos-last-stand",
+    "rarityMin": 14,
+    "rarityMax": 14,
+    "pieces": {
+      "head": {
+        "id": "radiant-black-diablos/head",
+        "name": "融光・黑角龍頭盔",
+        "nameEn": null,
+        "part": "head",
+        "partLabel": "頭部",
+        "series": "radiant-black-diablos",
+        "rarityMin": 14,
+        "rarityMax": 14,
+        "skills": [
+          { "skillId": "gamewith-set-bed3b409991f", "name": "鐵壁防禦", "level": 1 },
+          { "skillId": "tremor-resistance", "name": "震動耐性", "level": 2 }
+        ],
+        "setSkill": "radiant-black-diablos-last-stand",
+        "stages": [
+          {
+            "rarity": 14,
+            "name": "融光・黑角龍頭盔",
+            "skills": [
+              { "skillId": "gamewith-set-bed3b409991f", "name": "鐵壁防禦", "level": 1 },
+              { "skillId": "tremor-resistance", "name": "震動耐性", "level": 2 }
+            ]
+          }
+        ]
+      },
+      "chest": {
+        "id": "radiant-black-diablos/chest",
+        "name": "融光・黑角龍鎧甲",
+        "nameEn": null,
+        "part": "chest",
+        "partLabel": "胸部",
+        "series": "radiant-black-diablos",
+        "rarityMin": 14,
+        "rarityMax": 14,
+        "skills": [
+          { "skillId": "insight", "name": "看破", "level": 2 },
+          { "skillId": "radiant-might", "name": "融光怪力", "level": 1 },
+          { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 }
+        ],
+        "setSkill": "radiant-black-diablos-last-stand",
+        "stages": [
+          {
+            "rarity": 14,
+            "name": "融光・黑角龍鎧甲",
+            "skills": [
+              { "skillId": "insight", "name": "看破", "level": 2 },
+              { "skillId": "radiant-might", "name": "融光怪力", "level": 1 },
+              { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 }
+            ]
+          }
+        ]
+      },
+      "arms": {
+        "id": "radiant-black-diablos/arms",
+        "name": "融光・黑角龍腕甲",
+        "nameEn": null,
+        "part": "arms",
+        "partLabel": "腕部",
+        "series": "radiant-black-diablos",
+        "rarityMin": 14,
+        "rarityMax": 14,
+        "skills": [
+          { "skillId": "offensive-defense", "name": "寓攻於守", "level": 3 },
+          { "skillId": "tremor-resistance", "name": "震動耐性", "level": 1 }
+        ],
+        "setSkill": "radiant-black-diablos-last-stand",
+        "stages": [
+          {
+            "rarity": 14,
+            "name": "融光・黑角龍腕甲",
+            "skills": [
+              { "skillId": "offensive-defense", "name": "寓攻於守", "level": 3 },
+              { "skillId": "tremor-resistance", "name": "震動耐性", "level": 1 }
+            ]
+          }
+        ]
+      },
+      "waist": {
+        "id": "radiant-black-diablos/waist",
+        "name": "融光・黑角龍腰甲",
+        "nameEn": null,
+        "part": "waist",
+        "partLabel": "腰部",
+        "series": "radiant-black-diablos",
+        "rarityMin": 14,
+        "rarityMax": 14,
+        "skills": [
+          { "skillId": "radiant-might", "name": "融光怪力", "level": 2 },
+          { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 },
+          { "skillId": "insight", "name": "看破", "level": 1 }
+        ],
+        "setSkill": "radiant-black-diablos-last-stand",
+        "stages": [
+          {
+            "rarity": 14,
+            "name": "融光・黑角龍腰甲",
+            "skills": [
+              { "skillId": "radiant-might", "name": "融光怪力", "level": 2 },
+              { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 },
+              { "skillId": "insight", "name": "看破", "level": 1 }
+            ]
+          }
+        ]
+      },
+      "legs": {
+        "id": "radiant-black-diablos/legs",
+        "name": "融光・黑角龍護腿",
+        "nameEn": null,
+        "part": "legs",
+        "partLabel": "腿部",
+        "series": "radiant-black-diablos",
+        "rarityMin": 14,
+        "rarityMax": 14,
+        "skills": [
+          { "skillId": "insight", "name": "看破", "level": 2 },
+          { "skillId": "radiant-might", "name": "融光怪力", "level": 1 },
+          { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 }
+        ],
+        "setSkill": "radiant-black-diablos-last-stand",
+        "stages": [
+          {
+            "rarity": 14,
+            "name": "融光・黑角龍護腿",
+            "skills": [
+              { "skillId": "insight", "name": "看破", "level": 2 },
+              { "skillId": "radiant-might", "name": "融光怪力", "level": 1 },
+              { "skillId": "suppression-recovery", "name": "壓制回復", "level": 1 }
+            ]
+          }
+        ]
+      }
+    },
+    "materialMonsters": [
+      "radiant-black-diablos"
+    ]
   }
 ]

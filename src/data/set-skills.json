@@ -814,5 +814,22 @@
     "series": [
       "radiant-pink-rathian"
     ]
+  },
+  {
+    "id": "radiant-black-diablos-last-stand",
+    "name": "黑角龍之背水",
+    "requiredPieces": 2,
+    "bonusLabel": "背水之陣+1",
+    "bonusEffect": "體力小於61時，傷害+23%，防禦力+50。",
+    "grants": [
+      {
+        "skillId": null,
+        "skillName": "背水之陣",
+        "level": 1
+      }
+    ],
+    "series": [
+      "radiant-black-diablos"
+    ]
   }
 ]

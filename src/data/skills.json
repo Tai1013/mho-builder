@@ -2606,6 +2606,7 @@
     "description": "可以防禦一般無法防禦的攻擊。",
     "maxLevel": 1,
     "sources": [
+      "armor",
       "set"
     ],
     "levels": [
@@ -2628,6 +2629,30 @@
       {
         "level": 1,
         "effect": "冒險者受融光影響傷害+10%持續30秒，結束後傷害-10%，耐力上限-50持續30秒。"
+      }
+    ]
+  },
+  {
+    "id": "radiant-might",
+    "name": "融光怪力",
+    "nameEn": null,
+    "description": null,
+    "maxLevel": 3,
+    "sources": [
+      "armor"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "體力上限下降5%，傷害+3%。"
+      },
+      {
+        "level": 2,
+        "effect": "體力上限下降10%，傷害+6%。"
+      },
+      {
+        "level": 3,
+        "effect": "體力上限下降60%，傷害+9%。"
       }
     ]
   }
