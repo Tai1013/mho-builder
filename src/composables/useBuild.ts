@@ -67,6 +67,7 @@ export function computeSetStatuses(equipped: EquippedSlot[]): SetStatus[] {
 
 export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]): AggregatedSkill[] {
   const map = new Map<string, AggregatedSkill>()
+  const setEffects = new Map<string, string>()
   const add = (key: string, name: string, src: SkillSource) => {
     let entry = map.get(key)
     if (!entry) {
@@ -100,17 +101,19 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
   for (const st of setStatuses) {
     if (!st.active) continue
     for (const g of st.set.grants) {
-      add(g.skillId ?? `set:${g.skillName}`, g.skillName, {
+      const key = g.skillId ?? `set:${g.skillName}`
+      add(key, g.skillName, {
         label: `套裝：${st.set.name}`,
         level: g.level ?? 1,
         uncertain: g.level == null,
         fromSet: true,
       })
+      if (!g.skillId && st.set.bonusEffect) setEffects.set(key, st.set.bonusEffect)
     }
   }
   for (const entry of map.values()) {
     entry.level = entry.maxLevel ? Math.min(entry.raw, entry.maxLevel) : entry.raw
-    entry.effect = entry.skill?.levels.find((l) => l.level === entry.level)?.effect ?? null
+    entry.effect = entry.skill?.levels.find((l) => l.level === entry.level)?.effect ?? setEffects.get(entry.key) ?? null
   }
   return [...map.values()].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, 'zh-Hant'))
 }

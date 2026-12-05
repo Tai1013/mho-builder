@@ -7,6 +7,7 @@ const source = await readFile(new URL('../src/composables/damageSummary.ts', imp
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
 const { calculateDamageSummary } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
 const skills = JSON.parse(await readFile(new URL('../src/data/skills.json', import.meta.url), 'utf8'))
+const setSkills = JSON.parse(await readFile(new URL('../src/data/set-skills.json', import.meta.url), 'utf8'))
 function skill(key, level) {
   const entry = skills.find((s) => s.id === key)
   assert.ok(entry, `找不到技能 ${key}`)
@@ -49,6 +50,17 @@ test('僅計入融光活性的正面效果及技能等級已合計的套裝加�
   const result = calculateDamageSummary([skill('gamewith-set-615ec22b68d3', 1), skill('hunting-instinct', 3)])
   assert.equal(result.damage, 22)
   assert.equal(result.radiantDamage, 22)
+})
+
+test('融光種黑角龍的背水之陣套裝效果計入傷害合計', () => {
+  const set = setSkills.find((entry) => entry.id === 'radiant-black-diablos-last-stand')
+  assert.ok(set)
+  const grant = set.grants.find((entry) => entry.skillName === '背水之陣')
+  assert.ok(grant)
+  const key = grant.skillId ?? `set:${grant.skillName}`
+  const result = calculateDamageSummary([{ key, effect: set.bonusEffect }])
+  assert.equal(result.damage, 23)
+  assert.equal(result.radiantDamage, 23)
 })
 
 test('沒有可辨識的輸出效果時不顯示加總', () => {

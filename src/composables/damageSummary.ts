@@ -11,6 +11,7 @@ const damageSkills = new Set([
   'spirit-bind-blade', 'demonic-strength', 'piercing-strike', 'charged-power-shot',
   'immovable-stance', 'stamina-conversion', 'capacity-boost', 'wrecker', 'pierce',
   'intimidation', 'ammo-enhancement', 'morph-boost', 'gamewith-set-615ec22b68d3',
+  'set:背水之陣',
 ])
 const elements: Element[] = ['火', '水', '雷', '冰', '龍']
 
