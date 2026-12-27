@@ -97,3 +97,12 @@ test('疊加型技能按最高層數計入傷害加成', () => {
   assert.equal(focus.damage, 8)
   assert.equal(focus.radiantDamage, 8)
 })
+
+test('蒼火套裝的 S1 傷害技能納入合計', () => {
+  const result = calculateDamageSummary([
+    skill('gamekee-173', 4),
+    skill('gamekee-169', 4),
+  ])
+  assert.equal(result.damage, 54)
+  assert.equal(result.attack, 20)
+})

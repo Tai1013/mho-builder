@@ -13,6 +13,9 @@ const damageSkills = new Set([
   'intimidation', 'ammo-enhancement', 'morph-boost', 'radiant-frenzy', 'desperation',
   'gamekee-2151',
   'set:背水之陣',
+  'gamekee-168', 'gamekee-169', 'gamekee-170', 'gamekee-171', 'gamekee-172',
+  'gamekee-173', 'gamekee-174', 'gamekee-175', 'gamekee-176', 'gamekee-177',
+  'gamekee-178', 'gamekee-179', 'gamekee-180', 'gamekee-203', 'gamekee-204',
 ])
 const elements: Element[] = ['火', '水', '雷', '冰', '龍']
 
@@ -41,10 +44,19 @@ export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'ef
       bonus.damage += normal
       bonus.radiantDamage += Number(effect.match(/融光種魔物時變為(\d+)%/)?.[1] ?? normal)
       bonuses.set(element, bonus)
+    } else if (['gamekee-181', 'gamekee-182', 'gamekee-183', 'gamekee-184', 'gamekee-185'].includes(key) && !stackedDamageSkills.has(key)) {
+      const surgeElement = elements.find((item) => effect.includes(`${item}屬性傷害`))
+      if (surgeElement) {
+        const bonus = bonuses.get(surgeElement) ?? { attack: 0, damage: 0, radiantDamage: 0 }
+        const amount = Number(effect.match(/(?:屬性傷害)(?:\+|提升)(\d+)%/)?.[1] ?? 0)
+        bonus.damage += amount
+        bonus.radiantDamage += amount
+        bonuses.set(surgeElement, bonus)
+      }
     } else if (key === 'radiant-sense') {
       radiantDamage += Number(effect.match(/傷害\+(\d+)%/)?.[1] ?? 0)
-    } else if (damageSkills.has(key)) {
-      attack += Number(effect.match(/屬性攻擊力\+(\d+)/)?.[1] ?? 0)
+    } else if (damageSkills.has(key) && !stackedDamageSkills.has(key)) {
+      attack += Number(effect.match(/屬性攻擊力(?:\+|提升)(\d+)/)?.[1] ?? 0)
       const amount = Number(effect.match(/傷害(?:\+|提升)(\d+)%/)?.[1] ?? 0)
       damage += amount
       radiantDamage += amount
