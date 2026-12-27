@@ -225,7 +225,7 @@ for r in sorted(mon_rows, key=lambda x: x['order']):
     })
 mon_by_id = {m['id']: m for m in monsters}
 
-# 魔物圖示一律使用 GameWith「魔物一覽」的圖片。
+# 此解析器以 GameWith.ai 圖片作為基礎；正式資料合併時，GameKee 有提供就優先用其圖示。
 # 融光種大凶豺龍曾因來源圖示錯誤而改用一般種／繪影圖；來源修正後不再覆寫。
 for m in monsters:
     m['visage'] = None
@@ -257,7 +257,8 @@ for s in series.values():
     s['materialMonsters'] = found
     armor.append(s)
 
-# 防具資料以 GameWith 為主，各部位目前技能取該部位最高階資料。
+# 此解析器產生 GameWith.ai 防具基礎資料；GameKee 匯入器補充並優先提供結構化防具數值。
+# 各部位目前技能取該部位最高階資料。
 for s in armor:
     for p in s['pieces'].values():
         if p['stages']:
@@ -342,7 +343,8 @@ from datetime import datetime, timezone, timedelta
 update_times = [os.path.getmtime(os.path.join(d, f)) for d, _, fs in os.walk(RAW) for f in fs]
 latest = max(update_times)
 updated_at = datetime.fromtimestamp(latest, timezone(timedelta(hours=8))).isoformat(timespec='seconds')
-meta = {'sources': [{'name': 'gamewith.ai', 'url': 'https://gamewith.ai/monster-hunter-outlanders/zh-hant'},
+meta = {'sources': [{'name': 'gamekee.com', 'url': 'https://www.gamekee.com/mho/database/o5qra8'},
+                    {'name': 'gamewith.ai', 'url': 'https://gamewith.ai/monster-hunter-outlanders/zh-hant'},
                     {'name': 'mhohub.com', 'url': 'https://mhohub.com/zh-tw/skills/'}],
         'updatedAt': updated_at, 'locale': 'zh-hant',
         'parts': [{'id': p, 'label': PART_LABEL[p]} for p in PART_ORDER]}

@@ -1,6 +1,6 @@
-"""下載 GameWith 的 MHO 技能／套裝技能／防具頁到快取資料夾。
+"""下載 GameWith.ai 繁中 MHO 頁面，作為名稱/文案主來源及 GameKee 資料的交叉核對。
 用法: python3 scripts/fetch_pages.py [cache_dir]   (預設 scripts/.cache)
-刪除快取資料夾即可重新抓最新資料。"""
+刪除快取資料夾即可重新抓最新資料。結構化資料與圖示優先由 npm run data:gamekee 匯入。"""
 import re, json, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 BASE='https://gamewith.ai/monster-hunter-outlanders/zh-hant'
@@ -43,7 +43,7 @@ with ThreadPoolExecutor(4) as ex:
     for i,(p,res) in enumerate(ex.map(get,paths)):
         if not isinstance(res,int) or i%40==0: print(i,p,res,flush=True)
 print('gamewith done',flush=True)
-# MHO Hub is supplemental for skill details only; armor and monster data remain GameWith-only.
+# MHO Hub 僅補 GameWith.ai 缺少的技能說明/等級效果；GameKee 結構化資料由獨立匯入器處理。
 mh_dir=os.path.join(raw,'mhohub'); os.makedirs(mh_dir,exist_ok=True)
 mh_fn=os.path.join(mh_dir,'skills.html')
 if not os.path.exists(mh_fn) or os.path.getsize(mh_fn)<5000:

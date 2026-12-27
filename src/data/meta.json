@@ -1,12 +1,12 @@
 {
   "sources": [
     {
-      "name": "gamewith.ai",
-      "url": "https://gamewith.ai/monster-hunter-outlanders/zh-hant"
-    },
-    {
       "name": "gamekee.com",
       "url": "https://www.gamekee.com/mho/database/o5qra8"
+    },
+    {
+      "name": "gamewith.ai",
+      "url": "https://gamewith.ai/monster-hunter-outlanders/zh-hant"
     },
     {
       "name": "mhohub.com",

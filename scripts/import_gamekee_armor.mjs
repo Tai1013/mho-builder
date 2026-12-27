@@ -312,7 +312,8 @@ for (const item of adventurerItems.filter((entry) => entry.sourceId !== '1')) {
   const existing = existingAdventurers.find((adventurer) => adventurer.id === id)
   adventurerUpdates.push({
     id,
-    name: adventurerNameOverrides[item.sourceId] ?? existing?.name ?? traditional(item.name),
+    // 優先保留 GameWith.ai 的繁中名稱，GameKee 簡中名稱僅作缺漏候補。
+    name: existing?.name ?? adventurerNameOverrides[item.sourceId] ?? traditional(item.name),
     image: item.iconUrl ?? item.image,
     weapon: weaponAliases[weaponName] ?? weaponName,
     element: specialty === '全屬性' ? specialty : specialty.replace(/屬性$/, ''),
@@ -333,7 +334,8 @@ for (const item of buddyItems) {
   const existing = JSON.parse(fs.readFileSync(path.join(root, 'src/data/buddies.json'), 'utf8')).find((buddy) => buddy.id === id)
   buddyUpdates.push({
     id,
-    name: buddyNameOverrides[item.sourceId] ?? existing?.name ?? traditional(item.name),
+    // 優先保留 GameWith.ai 的繁中名稱，GameKee 簡中名稱僅作缺漏候補。
+    name: existing?.name ?? buddyNameOverrides[item.sourceId] ?? traditional(item.name),
     image: item.iconUrl ?? item.image,
     rarity: item.type,
     type: role ?? '輔助',

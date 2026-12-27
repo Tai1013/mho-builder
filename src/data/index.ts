@@ -167,7 +167,11 @@ const gamekeeAdventurers = gamekeeAdventurersJson as unknown as Adventurer[]
 const adventurerUpdates = new Map(gamekeeAdventurers.map((adventurer) => [adventurer.id, adventurer]))
 const baseAdventurerIds = new Set(baseAdventurers.map((adventurer) => adventurer.id))
 export const adventurers = [
-  ...baseAdventurers.map((adventurer) => ({ ...adventurer, ...adventurerUpdates.get(adventurer.id) })),
+  ...baseAdventurers.map((adventurer) => ({
+    ...adventurer,
+    ...adventurerUpdates.get(adventurer.id),
+    name: adventurer.name,
+  })),
   ...gamekeeAdventurers.filter((adventurer) => !baseAdventurerIds.has(adventurer.id)),
 ]
 export const adventurerMap = new Map(adventurers.map((a) => [a.id, a]))
@@ -176,7 +180,11 @@ const gamekeeBuddies = gamekeeBuddiesJson as unknown as Buddy[]
 const buddyUpdates = new Map(gamekeeBuddies.map((buddy) => [buddy.id, buddy]))
 const baseBuddyIds = new Set(baseBuddies.map((buddy) => buddy.id))
 export const buddies = [
-  ...baseBuddies.map((buddy) => ({ ...buddy, ...buddyUpdates.get(buddy.id) })),
+  ...baseBuddies.map((buddy) => ({
+    ...buddy,
+    ...buddyUpdates.get(buddy.id),
+    name: buddy.name,
+  })),
   ...gamekeeBuddies.filter((buddy) => !baseBuddyIds.has(buddy.id)),
 ].sort((a, b) => {
   const rarityRank = { SSR: 0, SR: 1, R: 2 }
