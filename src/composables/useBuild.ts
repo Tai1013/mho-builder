@@ -38,6 +38,7 @@ export interface SkillSource {
 export interface AggregatedSkill {
   key: string
   skill: Skill | null
+  seasons?: string[]
   name: string
   /** 未封頂的合計等級 */
   raw: number
@@ -47,6 +48,10 @@ export interface AggregatedSkill {
   effect: string | null
   sources: SkillSource[]
   uncertain: boolean
+  /** S1/S2/S3 裝備來源提供的技能等級合計。 */
+  seasonLevel?: number
+  /** 一般裝備／套裝來源提供的技能等級，不含 S1 追加。 */
+  normalLevel?: number
 }
 
 export interface SetStatus {
@@ -82,7 +87,7 @@ export function computeSetStatuses(equipped: EquippedSlot[]): SetStatus[] {
 export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]): AggregatedSkill[] {
   const map = new Map<string, AggregatedSkill>()
   const setEffects = new Map<string, string>()
-  const add = (key: string, name: string, src: SkillSource) => {
+  const add = (key: string, name: string, src: SkillSource, seasons: string[] = []) => {
     let entry = map.get(key)
     if (!entry) {
       const skill = skillMap.get(key) ?? null
@@ -96,12 +101,21 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
         effect: null,
         sources: [],
         uncertain: false,
+        seasons: [],
+        seasonLevel: 0,
+        normalLevel: 0,
       }
       map.set(key, entry)
     }
     entry.raw += src.level
     entry.sources.push(src)
     if (src.uncertain) entry.uncertain = true
+    if (seasons.length) {
+      entry.seasons = [...new Set([...(entry.seasons ?? []), ...seasons])]
+      entry.seasonLevel = (entry.seasonLevel ?? 0) + src.level
+    } else {
+      entry.normalLevel = (entry.normalLevel ?? 0) + src.level
+    }
   }
   for (const e of equipped) {
     for (const sk of e.stage.skills) {
@@ -109,7 +123,7 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
         label: `${e.piece.partLabel}・${e.stage.name}`,
         level: sk.level ?? 1,
         uncertain: sk.level == null,
-      })
+      }, sk.seasons ?? [])
     }
   }
   for (const st of setStatuses) {
@@ -129,7 +143,13 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
     entry.level = entry.maxLevel ? Math.min(entry.raw, entry.maxLevel) : entry.raw
     entry.effect = entry.skill?.levels.find((l) => l.level === entry.level)?.effect ?? setEffects.get(entry.key) ?? null
   }
-  return [...map.values()].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, 'zh-Hant'))
+  return [...map.values()].sort((a, b) => {
+    const aS1Only = a.seasons?.includes('S1') && (a.normalLevel ?? 0) === 0
+    const bS1Only = b.seasons?.includes('S1') && (b.normalLevel ?? 0) === 0
+    return Number(bS1Only) - Number(aS1Only)
+      || b.level - a.level
+      || a.name.localeCompare(b.name, 'zh-Hant')
+  })
 }
 
 /** 把一組配裝代碼算成清單要顯示的內容 */
@@ -303,7 +323,10 @@ function equipSeries(seriesId: string) {
   if (!series) return
   for (const part of PART_IDS) {
     const piece = series.pieces[part]
-    if (piece) equip(piece.id)
+    if (piece && fitsTarget(piece, targetRarity.value)) {
+      slots[part].pieceId = piece.id
+      slots[part].rarity = stageFor(piece, targetRarity.value).rarity
+    }
   }
 }
 function openPicker(part: PartId) {
@@ -318,21 +341,17 @@ function setTargetRarity(r: number | 'max') {
   for (const part of PART_IDS) {
     const piece = slots[part].pieceId ? pieceMap.get(slots[part].pieceId!) : undefined
     if (!piece) continue
-    // 降到這個稀有度裝不了的部件（例如只有 R12 的）直接卸下，配裝裡不會出現超過上限的階
     if (!fitsTarget(piece, r)) unequip(part)
     else slots[part].rarity = stageFor(piece, r).rarity
   }
 }
-/** 載入一組配裝代碼（配裝清單用） */
 function loadBuild(code: string) {
   applyCode(code)
 }
 
-// ---------- 計算 ----------
 const equipped = computed(() => computeEquipped(slots))
 const setStatuses = computed(() => computeSetStatuses(equipped.value))
 const aggregatedSkills = computed(() => computeSkills(equipped.value, setStatuses.value))
-/** 目前配裝的代碼（跟網址 # 後面一樣），用來比對清單裡哪一組是目前的配裝 */
 const currentCode = computed(() =>
   encodeBuild(slots, targetRarity.value, {
     adventurer: adventurer.value,

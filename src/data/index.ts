@@ -28,7 +28,19 @@ export const DATA_SOURCES: { name: string; url: string }[] = metaJson.sources
 const dataUpdatedAt = import.meta.env.VITE_DATA_UPDATED_AT || metaJson.updatedAt
 export const DATA_UPDATED_AT = dataUpdatedAt.slice(0, 19).replace('T', ' ').replace(/-/g, '/')
 
-export const skills = [...(skillsJson as unknown as Skill[]), ...(gamekeeSkillsJson as unknown as Skill[])]
+const baseSkills = skillsJson as unknown as Skill[]
+const gamekeeSkills = gamekeeSkillsJson as unknown as Skill[]
+const gamekeeSkillUpdates = new Map(gamekeeSkills.map((skill) => [skill.id, skill]))
+const baseSkillIds = new Set(baseSkills.map((skill) => skill.id))
+export const skills = [
+  ...baseSkills.map((skill) => {
+    const update = gamekeeSkillUpdates.get(skill.id)
+    return update
+      ? { ...skill, sources: [...new Set([...skill.sources, ...update.sources])], seasons: update.seasons }
+      : skill
+  }),
+  ...gamekeeSkills.filter((skill) => !baseSkillIds.has(skill.id)),
+]
 export const setSkills = setSkillsJson as unknown as SetSkill[]
 const armorUpgrades = new Map(
   (gamekeeArmorUpgradesJson as unknown as { pieceId: string; stages: Stage[] }[]).map((entry) => [entry.pieceId, entry.stages]),

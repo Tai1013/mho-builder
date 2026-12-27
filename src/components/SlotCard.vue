@@ -5,6 +5,7 @@ import { useBuild } from '../composables/useBuild'
 import type { PartId } from '../types'
 import MonsterIcon from './MonsterIcon.vue'
 import SelectChip from './SelectChip.vue'
+import SeasonBadge from './SeasonBadge.vue'
 
 const props = defineProps<{ part: PartId; label: string; compact?: boolean }>()
 const { slots, openPicker, unequip, setRarity, targetRarity } = useBuild()
@@ -26,6 +27,9 @@ const rarityOptions = computed(() =>
 function onRarity(v: string) {
   setRarity(props.part, Number(v))
 }
+
+const normalSkills = computed(() => stage.value?.skills.filter((sk) => !sk.seasons?.includes('S1')) ?? [])
+const seasonSkills = computed(() => stage.value?.skills.filter((sk) => sk.seasons?.includes('S1')) ?? [])
 </script>
 
 <template>
@@ -46,6 +50,12 @@ function onRarity(v: string) {
           <SelectChip :value="stage.rarity" :options="rarityOptions" :label="`${label}稀有度`" @change="onRarity" />
           <span v-for="sk in stage.skills" :key="sk.skillId" class="c-skill">
             {{ sk.name }}<span class="lv">{{ sk.level ?? '?' }}</span>
+          </span>
+          <span v-if="seasonSkills.length" class="c-season">
+            <SeasonBadge season="S1" />
+            <span v-for="sk in seasonSkills" :key="sk.skillId" class="c-season-skill">
+              {{ sk.name }}<span class="lv">{{ sk.level ?? '?' }}</span>
+            </span>
           </span>
           <span v-if="!stage.skills.length" class="muted">無技能</span>
         </div>
@@ -74,11 +84,17 @@ function onRarity(v: string) {
         </div>
       </div>
       <ul class="skills">
-        <li v-for="sk in stage.skills" :key="sk.skillId">
+        <li v-for="sk in normalSkills" :key="sk.skillId">
           {{ sk.name }} <span class="lv">Lv{{ sk.level ?? '?' }}</span>
         </li>
         <li v-if="!stage.skills.length" class="muted">無技能</li>
       </ul>
+      <div v-if="seasonSkills.length" class="slot-seasons">
+        <SeasonBadge season="S1" />
+        <span v-for="sk in seasonSkills" :key="sk.skillId" class="season-chip">
+          {{ sk.name }} <span class="lv">Lv{{ sk.level ?? '?' }}</span>
+        </span>
+      </div>
       <div v-if="setSkill" class="set">套裝：{{ setSkill.name }}</div>
     </template>
     <div v-else class="placeholder"><span class="plus" aria-hidden="true">＋</span>選擇{{ label }}防具</div>
@@ -226,5 +242,45 @@ function onRarity(v: string) {
 .muted {
   font-size: 12px;
   color: var(--muted);
+}
+.slot-seasons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+.season-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  box-sizing: border-box;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.c-season {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.c-season-skill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  box-sizing: border-box;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 </style>

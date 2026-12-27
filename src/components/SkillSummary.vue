@@ -4,6 +4,7 @@ import { useBuild } from '../composables/useBuild'
 import { calculateDamageSummary } from '../composables/damageSummary'
 import SkillDetail from './SkillDetail.vue'
 import OverCapIcon from './OverCapIcon.vue'
+import SeasonBadge from './SeasonBadge.vue'
 
 const props = defineProps<{ compact?: boolean }>()
 const { setStatuses, aggregatedSkills } = useBuild()
@@ -81,7 +82,7 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
       <li
         v-for="s in aggregatedSkills"
         :key="s.key"
-        class="clickable"
+        :class="['clickable', { 'season-skill': s.seasons?.includes('S1') && (s.normalLevel ?? 0) === 0 }]"
         role="button"
         tabindex="0"
         aria-haspopup="dialog"
@@ -89,7 +90,13 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
         @keydown.enter.prevent="detailKey = s.key"
         @keydown.space.prevent="detailKey = s.key"
       >
-        <span class="sk-name">{{ s.name }}</span>
+        <span class="compact-info">
+          <span class="sk-name">{{ s.name }}</span>
+          <span v-for="season in s.seasons ?? []" :key="season" class="season-after-name">
+            <SeasonBadge :season="season" />
+            <b v-if="(s.normalLevel ?? 0) > 0">+{{ s.seasonLevel }}</b>
+          </span>
+        </span>
         <span class="pips" :aria-label="`Lv${s.raw} / ${s.maxLevel ?? '?'}`">
           <i v-for="n in s.maxLevel ?? s.level" :key="n" :class="{ f: n <= s.level }" />
           <OverCapIcon v-if="s.raw > s.level" :extra="s.raw - s.level" />
@@ -104,7 +111,7 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
       <li
         v-for="s in aggregatedSkills"
         :key="s.key"
-        class="clickable"
+        :class="['clickable', { 'season-skill': s.seasons?.includes('S1') && (s.normalLevel ?? 0) === 0 }]"
         role="button"
         tabindex="0"
         aria-haspopup="dialog"
@@ -114,6 +121,10 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
       >
         <div class="sk-top">
           <span class="sk-name">{{ s.name }}</span>
+          <span v-for="season in s.seasons ?? []" :key="season" class="season-after-name">
+            <SeasonBadge :season="season" />
+            <b v-if="(s.normalLevel ?? 0) > 0">+{{ s.seasonLevel }}</b>
+          </span>
           <span class="pips" :aria-label="`Lv${s.raw} / ${s.maxLevel ?? '?'}`">
             <i v-for="n in s.maxLevel ?? s.level" :key="n" :class="{ f: n <= s.level }" />
             <OverCapIcon v-if="s.raw > s.level" :extra="s.raw - s.level" />
@@ -367,5 +378,56 @@ h3:first-child {
 }
 .sets-compact .on .set-name small {
   color: var(--good);
+}
+.season-after-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.season-after-name b {
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 20px;
+}
+.skills .sk-top .sk-name,
+.skills-compact .sk-name {
+  margin-right: 0;
+}
+.skills .season-after-name {
+  margin-right: 4px;
+}
+.skills-compact .season-after-name {
+  margin-right: 0;
+}
+.skills .sk-top .pips {
+  margin-left: auto;
+}
+.skills li.season-skill,
+.compact-list li.season-skill {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+.compact-list.skills-compact li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 52px;
+  align-items: center;
+  column-gap: 8px;
+}
+.compact-info {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+.compact-info .sk-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.compact-list.skills-compact .pips {
+  justify-content: flex-end;
+}
+.compact-list.skills-compact .sk-lv {
+  text-align: right;
 }
 </style>

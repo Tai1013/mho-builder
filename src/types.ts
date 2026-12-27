@@ -39,6 +39,8 @@ export interface StageSkill {
   name: string
   /** null 表示來源網站沒有標示等級 */
   level: number | null
+  /** 這一件裝備上的技能所屬賽季；與全域技能資料的 seasons 分開，避免其他裝備誤標。 */
+  seasons?: string[]
 }
 
 export interface Stage {

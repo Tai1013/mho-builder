@@ -29,7 +29,7 @@ import type { ArmorPiece, PartId, Stage } from '../types'
 import MonsterIcon from './MonsterIcon.vue'
 import SelectChip from './SelectChip.vue'
 import CompactInput from './CompactInput.vue'
-import { publicAssetUrl } from '../utils/publicAssetUrl'
+import SeasonBadge from './SeasonBadge.vue'
 
 const { slots, activePart, targetRarity, equip, unequip, equipSeries, closePicker } = useBuild()
 
@@ -101,12 +101,24 @@ function skillIdsOf(piece: ArmorPiece): Set<string> {
 
 /** 技能面板的選項（可用面板內的搜尋框過濾） */
 const skillQuery = ref('')
+const showS1Skills = ref(false)
 const skillOptions = computed(() => {
   const q = skillQuery.value.trim().toLowerCase()
   return armorSkills.filter((s) =>
-    !q || [s.name, s.nameEn ?? '', s.description ?? '']
-      .some((text) => text.toLowerCase().includes(q)),
-  )
+    (showS1Skills.value ? s.seasons?.includes('S1') : !s.seasons?.includes('S1')) &&
+    (!q || [s.name, s.nameEn ?? '', s.description ?? '']
+      .some((text) => text.toLowerCase().includes(q))),
+  ).sort((a, b) => {
+    const seasonA = a.seasons?.[0]
+    const seasonB = b.seasons?.[0]
+    if (seasonA && !seasonB) return -1
+    if (!seasonA && seasonB) return 1
+    if (seasonA && seasonB && seasonA !== seasonB) return seasonA.localeCompare(seasonB)
+    return 0
+  })
+})
+watch(showS1Skills, (show) => {
+  skillFilter.value = skillFilter.value.filter((id) => Boolean(skillMap.get(id)?.seasons?.includes('S1')) === show)
 })
 
 // ---------- 清單 ----------
@@ -155,6 +167,7 @@ function buildRows(part: PartId) {
       set,
       monster: seriesMonster(series),
       notes: filterNotes(piece, stage),
+      seasonSkills: stage.skills.filter((k) => k.seasons?.includes('S1')),
       seriesIncomplete: !hasCompleteSeriesSkills(series),
       /** 技能等級還不確定（有「?」），不能拿來配裝，只能看 */
       locked: !isPieceSelectable(piece),
@@ -405,13 +418,7 @@ onBeforeUnmount(() => {
                       :aria-pressed="selectedSkillSet.has(s.id)"
                       @click="filters.toggleSkill(s.id)"
                     >
-                      <span class="skill-name">
-                        {{ s.name }}
-                        <span v-for="season in s.seasons" :key="season" class="season-tag">
-                          <img :src="publicAssetUrl(`/images/equipment-seasons/${season.toLowerCase()}.svg`)" :alt="season" />
-                          {{ season }}
-                        </span>
-                      </span>
+                      <span class="skill-name">{{ s.name }}</span>
                       <template v-if="showSkillDescriptions">
                         <span v-if="s.description" class="skill-description">{{ s.description }}</span>
                         <span v-else class="skill-description">暫無說明資料</span>
@@ -424,6 +431,10 @@ onBeforeUnmount(() => {
                   <button type="button" class="description-toggle" role="switch" :aria-checked="showSkillDescriptions" @click="showSkillDescriptions = !showSkillDescriptions">
                     <span class="toggle-track" aria-hidden="true"><span class="toggle-knob" /></span>
                     顯示技能說明
+                  </button>
+                  <button type="button" class="description-toggle" role="switch" aria-label="顯示 S1 賽季技能" title="顯示 S1 賽季技能" :aria-checked="showS1Skills" @click="showS1Skills = !showS1Skills">
+                    <span class="toggle-track" aria-hidden="true"><span class="toggle-knob" /></span>
+                    <SeasonBadge season="S1" />
                   </button>
                   <button type="button" class="done-btn" @click="openPanel = null">篩選出 {{ rows.length }} 件</button>
                 </div>
@@ -499,15 +510,21 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="row-skills">
                   <span
-                    v-for="k in r.stage.skills"
+                    v-for="k in r.stage.skills.filter((skill) => !skill.seasons?.includes('S1'))"
                     :key="k.skillId"
                     class="chip"
                     :class="{ hit: selectedSkillSet.has(k.skillId) }"
                   >
                     {{ k.name }} Lv{{ k.level ?? '?' }}
                   </span>
-                  <span v-if="!r.stage.skills.length" class="muted">此稀有度無技能</span>
+                  <span v-if="!r.stage.skills.filter((skill) => !skill.seasons?.includes('S1')).length" class="muted">此稀有度無一般技能</span>
                   <span v-for="n in r.notes" :key="n" class="chip hit later">{{ n }}</span>
+                </div>
+                <div v-if="r.seasonSkills.length" class="row-seasons">
+                  <SeasonBadge season="S1" />
+                  <span v-for="k in r.seasonSkills" :key="k.skillId" class="season-chip">
+                    {{ k.name }} Lv{{ k.level ?? '?' }}
+                  </span>
                 </div>
                 <div v-if="r.set" class="row-set" :class="{ hit: r.setHit }">
                   套裝 {{ r.set.name }}（{{ r.set.requiredPieces }} 件：{{ r.set.bonusLabel }}）
@@ -934,24 +951,6 @@ onBeforeUnmount(() => {
 .detailed .skill-name {
   font-weight: 700;
 }
-.season-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: 4px;
-  padding: 1px 5px 1px 2px;
-  border-radius: 999px;
-  background: var(--accent-bg);
-  color: var(--accent);
-  font-size: 10px;
-  line-height: 1.4;
-  vertical-align: 1px;
-}
-.season-tag img {
-  width: 15px;
-  height: 15px;
-  object-fit: contain;
-}
 .skill-description {
   color: var(--muted);
   font-size: 12px;
@@ -1181,5 +1180,26 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+}
+.row-seasons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+.season-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  box-sizing: border-box;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 1px 6px;
 }
 </style>

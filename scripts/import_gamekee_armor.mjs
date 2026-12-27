@@ -150,6 +150,13 @@ function findDeep(nodes, key) {
   }
   return undefined
 }
+function detailField(node, key) {
+  return node?.children?.find((child) => child.key === key)
+}
+function detailValue(node, key) {
+  const field = detailField(node, key)
+  return field?.value ?? field?.number ?? null
+}
 
 const existingSkills = JSON.parse(fs.readFileSync(path.join(root, 'src/data/skills.json'), 'utf8'))
 const skillByName = new Map(existingSkills.map((skill) => [skill.name, skill]))
@@ -163,6 +170,7 @@ const seriesOut = []
 const skillExtras = new Map()
 const armorUpgrades = []
 const unmatchedSeries = []
+const seasonalPieceSkills = []
 
 for (const entry of armorList) {
   const config = seriesConfig[Number(entry.id)]
@@ -251,6 +259,45 @@ for (const entry of armorList) {
     }
   }
 
+  // GameKee 的五部位稀有度彙總才包含各裝備的 S1–S3 追加技能；單看 equipment-skills-RXX 會漏掉。
+  const progression = detail.sections?.find((section) => section.id === 'armor-set-progression-data')
+  const progressionStages = progression?.items?.find((item) => item.key === 'stages')
+  for (const progressionStage of progressionStages?.children ?? []) {
+    const rarity = Number(detailValue(progressionStage, 'rarity'))
+    if (![15, 16, 17].includes(rarity)) continue
+    const seasonSets = detailField(progressionStage, 'season_skill_sets')
+    for (const seasonSet of seasonSets?.children ?? []) {
+      const season = seasonSet.key
+      if (!['S1', 'S2', 'S3'].includes(season)) continue
+      const seasonParts = detailField(seasonSet, 'parts')
+      for (const seasonPart of seasonParts?.children ?? []) {
+        const sourcePieceId = String(detailValue(seasonPart, 'id') ?? '')
+        const partData = partInfo[sourcePieceId.slice(-1)]
+        const piece = partData ? pieces[partData[0]] : undefined
+        const stage = piece?.stages.find((entry) => entry.rarity === rarity)
+        if (!stage) continue
+        const seasonSkills = detailField(seasonPart, 'skills')
+        for (const seasonalSkill of seasonSkills?.children ?? []) {
+          const skillSeasons = detailField(seasonalSkill, 'seasons')?.children?.map((value) => String(value.value)) ?? []
+          if (!skillSeasons.includes(season)) continue
+          const rawName = String(detailValue(seasonalSkill, 'name') ?? '')
+          const match = rawName.match(/^(.+?)\s*[·・]\s*等级\s*(\d+)$/)
+          if (!match) continue
+          seasonalPieceSkills.push({
+            stage,
+            season,
+            name: traditional(match[1].trim()),
+            level: Number(match[2]),
+            sourceSkillId: String(detailValue(seasonalSkill, 'id') ?? ''),
+            effect: traditional(String(detailValue(seasonalSkill, 'description') ?? '')
+              .replace(/<Term[^>]*>(.*?)<\/>/g, '$1')
+              .replace(/<[^>]+>/g, '')),
+          })
+        }
+      }
+    }
+  }
+
   if (config) {
     const seriesName = config.seriesName ?? traditional(entry.name)
     seriesOut.push({
@@ -273,28 +320,65 @@ for (const item of equipmentSkillItems.filter((entry) =>
 )) {
   const sourceName = traditional(item.name)
   const existing = skillByName.get(sourceName) ?? skillById.get(skillAliases[sourceName])
-  if (existing) continue
-
   const detail = await getJson(`${baseUrl}/api/games/mho/catalogs/${equipmentSkillCatalog}/generic/items?id=${item.id}&view=detail`)
-  const skillId = `gamekee-${item.sourceId ?? detail.sourceId ?? item.id}`
-  const levels = (detail.levels ?? []).map((level) => ({
+  const skillId = existing?.id ?? `gamekee-${item.sourceId ?? detail.sourceId ?? item.id}`
+  const catalogLevels = (detail.levels ?? []).map((level) => ({
     level: Number(level.level),
     effect: traditional(level.description ?? ''),
   })).filter((level) => level.level > 0 && level.effect)
+  const levels = existing?.levels.length ? existing.levels : catalogLevels
   if (!levels.length) {
     console.warn(`WARN seasonal armor skill has no levels: ${sourceName}`)
     continue
   }
 
+  const previous = skillExtras.get(skillId)
   skillExtras.set(skillId, {
+    ...previous,
+    ...(existing ?? {}),
     id: skillId,
-    name: sourceName,
-    nameEn: null,
-    description: traditional(detail.description ?? item.description ?? ''),
-    maxLevel: Number(detail.max_level ?? item.maxLevel ?? Math.max(...levels.map((level) => level.level))),
-    sources: ['armor'],
+    name: existing?.name ?? sourceName,
+    nameEn: existing?.nameEn ?? null,
+    description: existing?.description ?? traditional(detail.description ?? item.description ?? ''),
+    maxLevel: existing?.maxLevel ?? Number(detail.max_level ?? item.maxLevel ?? Math.max(...levels.map((level) => level.level))),
+    sources: [...new Set([...(existing?.sources ?? previous?.sources ?? []), 'armor'])],
     levels,
-    seasons: detail.seasons ?? item.seasons,
+    seasons: [...new Set([...(existing?.seasons ?? previous?.seasons ?? []), ...(detail.seasons ?? item.seasons ?? [])])],
+  })
+}
+
+// 把套裝彙總中 S1–S3 的部位技能加回對應裝備階段；與一般技能列重複的項目不重複計算。
+for (const assignment of seasonalPieceSkills) {
+  const sameSkill = assignment.stage.skills.find((skill) => skill.name === assignment.name && skill.level === assignment.level)
+  if (sameSkill) {
+    sameSkill.seasons = [...new Set([...(sameSkill.seasons ?? []), assignment.season])]
+    continue
+  }
+  const baseSkill = skillByName.get(assignment.name) ?? skillById.get(skillAliases[assignment.name])
+  const extraSkill = [...skillExtras.values()].find((skill) => skill.name === assignment.name)
+  const existing = baseSkill ?? extraSkill
+  const rawSkillBase = assignment.sourceSkillId.length > 1
+    ? assignment.sourceSkillId.slice(0, -1)
+    : assignment.sourceSkillId
+  const skillId = existing?.id ?? `gamekee-${rawSkillBase || assignment.name}`
+
+  // 只有圖鑑專屬的新技能需要補入全域資料；共用技能的賽季標記只屬於這一件裝備。
+  if (!existing) {
+    skillExtras.set(skillId, {
+      id: skillId,
+      name: assignment.name,
+      nameEn: null,
+      description: assignment.effect || null,
+      maxLevel: assignment.level,
+      sources: ['armor'],
+      levels: assignment.effect ? [{ level: assignment.level, effect: assignment.effect }] : [],
+    })
+  }
+  assignment.stage.skills.push({
+    skillId,
+    name: baseSkill?.name ?? existing?.name ?? assignment.name,
+    level: assignment.level,
+    seasons: [assignment.season],
   })
 }
 
