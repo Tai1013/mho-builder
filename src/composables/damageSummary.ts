@@ -10,7 +10,8 @@ const damageSkills = new Set([
   'bento-lover', 'airborne', 'charge-enhancement', 'hunting-instinct', 'flash-draw',
   'spirit-bind-blade', 'demonic-strength', 'piercing-strike', 'charged-power-shot',
   'immovable-stance', 'stamina-conversion', 'capacity-boost', 'wrecker', 'pierce',
-  'intimidation', 'ammo-enhancement', 'morph-boost', 'gamewith-set-615ec22b68d3',
+  'intimidation', 'ammo-enhancement', 'morph-boost', 'radiant-frenzy', 'desperation',
+  'gamekee-2151',
   'set:背水之陣',
 ])
 const elements: Element[] = ['火', '水', '雷', '冰', '龍']

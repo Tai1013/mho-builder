@@ -789,7 +789,7 @@
     "bonusEffect": "可以防禦一般無法防禦的攻擊。",
     "grants": [
       {
-        "skillId": "gamewith-set-bed3b409991f",
+        "skillId": "sturdy-guard",
         "skillName": "鐵壁防禦",
         "level": 1
       }
@@ -806,7 +806,7 @@
     "bonusEffect": "冒險者受融光影響傷害+10%持續30秒，結束後傷害-10%，耐力上限-50持續30秒。",
     "grants": [
       {
-        "skillId": "gamewith-set-615ec22b68d3",
+        "skillId": "radiant-frenzy",
         "skillName": "融光活性",
         "level": 1
       }
@@ -816,14 +816,14 @@
     ]
   },
   {
-    "id": "radiant-black-diablos-last-stand",
+    "id": "black-diablos-desperation",
     "name": "黑角龍之背水",
     "requiredPieces": 2,
     "bonusLabel": "背水之陣+1",
     "bonusEffect": "體力小於61時，傷害+23%，防禦力+50。",
     "grants": [
       {
-        "skillId": null,
+        "skillId": "desperation",
         "skillName": "背水之陣",
         "level": 1
       }

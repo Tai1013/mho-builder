@@ -1,7 +1,11 @@
 import skillsJson from './skills.json'
+import gamekeeSkillsJson from './skills-gamekee.json'
 import setSkillsJson from './set-skills.json'
 import armorJson from './armor.json'
+import gamekeeArmorJson from './armor-gamekee.json'
+import gamekeeArmorUpgradesJson from './armor-gamekee-upgrades.json'
 import monstersJson from './monsters.json'
+import gamekeeMonstersJson from './monsters-gamekee.json'
 import metaJson from './meta.json'
 import adventurersJson from './adventurers.json'
 import buddiesJson from './buddies.json'
@@ -22,9 +26,32 @@ export const DATA_SOURCES: { name: string; url: string }[] = metaJson.sources
 const dataUpdatedAt = import.meta.env.VITE_DATA_UPDATED_AT || metaJson.updatedAt
 export const DATA_UPDATED_AT = dataUpdatedAt.slice(0, 19).replace('T', ' ').replace(/-/g, '/')
 
-export const skills = skillsJson as unknown as Skill[]
+export const skills = [...(skillsJson as unknown as Skill[]), ...(gamekeeSkillsJson as unknown as Skill[])]
 export const setSkills = setSkillsJson as unknown as SetSkill[]
-export const seriesList = armorJson as unknown as ArmorSeries[]
+const armorUpgrades = new Map(
+  (gamekeeArmorUpgradesJson as unknown as { pieceId: string; stages: Stage[] }[]).map((entry) => [entry.pieceId, entry.stages]),
+)
+const upgradedSeries = (armorJson as unknown as ArmorSeries[]).map((series) => {
+  const pieces = { ...series.pieces }
+  for (const part of PART_IDS) {
+    const piece = pieces[part]
+    const additions = piece ? armorUpgrades.get(piece.id) : undefined
+    if (!piece || !additions?.length) continue
+    const stages = [...piece.stages, ...additions]
+    pieces[part] = {
+      ...piece,
+      rarityMax: Math.max(piece.rarityMax, ...additions.map((stage) => stage.rarity)),
+      skills: stages[stages.length - 1].skills,
+      stages,
+    }
+  }
+  return {
+    ...series,
+    rarityMax: Math.max(series.rarityMax, ...Object.values(pieces).map((piece) => piece?.rarityMax ?? series.rarityMax)),
+    pieces,
+  }
+})
+export const seriesList = [...upgradedSeries, ...(gamekeeArmorJson as unknown as ArmorSeries[])]
 
 export const skillMap = new Map(skills.map((s) => [s.id, s]))
 export const setSkillMap = new Map(setSkills.map((s) => [s.id, s]))
@@ -114,7 +141,17 @@ export function stageFor(piece: ArmorPiece, rarity: number | 'max'): Stage {
   return best ?? stages[0]
 }
 
-export const monsters = monstersJson as unknown as Monster[]
+const baseMonsters = monstersJson as unknown as Monster[]
+const gamekeeMonsters = gamekeeMonstersJson as unknown as Monster[]
+const gamekeeMonsterMap = new Map(gamekeeMonsters.map((monster) => [monster.id, monster]))
+const baseMonsterIds = new Set(baseMonsters.map((monster) => monster.id))
+export const monsters = [
+  ...baseMonsters.map((monster) => {
+    const gamekee = gamekeeMonsterMap.get(monster.id)
+    return gamekee ? { ...monster, image: gamekee.image } : monster
+  }),
+  ...gamekeeMonsters.filter((monster) => !baseMonsterIds.has(monster.id)),
+]
 export const monsterMap = new Map(monsters.map((m) => [m.id, m]))
 
 /** 冒險者、隨從（順序：主角冒險者 → SSR → SR → R） */

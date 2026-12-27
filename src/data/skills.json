@@ -271,6 +271,22 @@
     ]
   },
   {
+    "id": "desperation",
+    "name": "背水之陣",
+    "nameEn": "Desperation",
+    "description": "體力小於一定值時，防禦力與造成的傷害會提升。",
+    "maxLevel": 1,
+    "sources": [
+      "set"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "體力小於61時，傷害+23%，防禦力+50。"
+      }
+    ]
+  },
+  {
     "id": "unleashed",
     "name": "潛能釋放",
     "nameEn": "Unleashed",
@@ -480,6 +496,23 @@
       {
         "level": 7,
         "effect": "屬性攻擊力+50，技能發動後，傷害+31%，持續30秒"
+      }
+    ]
+  },
+  {
+    "id": "sturdy-guard",
+    "name": "鐵壁防禦",
+    "nameEn": "Sturdy Guard",
+    "description": "可以防禦一般無法防禦的攻擊。",
+    "maxLevel": 1,
+    "sources": [
+      "armor",
+      "set"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "可以防禦一般無法防禦的攻擊。"
       }
     ]
   },
@@ -1458,6 +1491,30 @@
     ]
   },
   {
+    "id": "radiant-power-surge",
+    "name": "融光怪力",
+    "nameEn": "Radiant Power Surge",
+    "description": "體力上限降低，同時造成的傷害提升。",
+    "maxLevel": 3,
+    "sources": [
+      "armor"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "體力上限降低5%，傷害+3%。"
+      },
+      {
+        "level": 2,
+        "effect": "體力上限降低10%，傷害+6%。"
+      },
+      {
+        "level": 3,
+        "effect": "體力上限降低60%，傷害+9%。"
+      }
+    ]
+  },
+  {
     "id": "weakspot-follow-up",
     "name": "痛點追擊",
     "nameEn": "Weakspot Follow-Up",
@@ -1609,6 +1666,22 @@
       {
         "level": 3,
         "effect": "體力回復4，每8秒只能觸發1次。"
+      }
+    ]
+  },
+  {
+    "id": "radiant-frenzy",
+    "name": "融光活性",
+    "nameEn": "Radiant Frenzy",
+    "description": "冒險者受融光影響傷害提升一段時間，但影響結束後傷害和耐力上限下降一段時間。",
+    "maxLevel": 1,
+    "sources": [
+      "set"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "受融光影響傷害+10%持續30秒，結束後傷害-10%，耐力上限-50持續30秒。"
       }
     ]
   },
@@ -2364,6 +2437,50 @@
     ]
   },
   {
+    "id": "guild-might-weapon",
+    "name": "冒險團之力・武器",
+    "nameEn": "Guild Might - Weapon",
+    "description": "赤翎冒險團統一發放的裝備，稀有度會隨著冒險等級的提升而同步提升。",
+    "maxLevel": 8,
+    "sources": [
+      "weapon"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度1。"
+      },
+      {
+        "level": 2,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度2。"
+      },
+      {
+        "level": 3,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度3。"
+      },
+      {
+        "level": 4,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度4。"
+      },
+      {
+        "level": 5,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度5。"
+      },
+      {
+        "level": 6,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度6。"
+      },
+      {
+        "level": 7,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度7。"
+      },
+      {
+        "level": 8,
+        "effect": "達到對應冒險等級時，該裝備提升至稀有度8。"
+      }
+    ]
+  },
+  {
     "id": "guild-might-helm",
     "name": "冒險團之力・頭盔",
     "nameEn": "Guild Might - Helm",
@@ -2596,63 +2713,6 @@
       {
         "level": 1,
         "effect": "減輕移動速度、迴避行動的限制。"
-      }
-    ]
-  },
-  {
-    "id": "gamewith-set-bed3b409991f",
-    "name": "鐵壁防禦",
-    "nameEn": null,
-    "description": "可以防禦一般無法防禦的攻擊。",
-    "maxLevel": 1,
-    "sources": [
-      "armor",
-      "set"
-    ],
-    "levels": [
-      {
-        "level": 1,
-        "effect": "可以防禦一般無法防禦的攻擊。"
-      }
-    ]
-  },
-  {
-    "id": "gamewith-set-615ec22b68d3",
-    "name": "融光活性",
-    "nameEn": null,
-    "description": "冒險者受融光影響傷害+10%持續30秒，結束後傷害-10%，耐力上限-50持續30秒。",
-    "maxLevel": 1,
-    "sources": [
-      "set"
-    ],
-    "levels": [
-      {
-        "level": 1,
-        "effect": "冒險者受融光影響傷害+10%持續30秒，結束後傷害-10%，耐力上限-50持續30秒。"
-      }
-    ]
-  },
-  {
-    "id": "radiant-might",
-    "name": "融光怪力",
-    "nameEn": null,
-    "description": null,
-    "maxLevel": 3,
-    "sources": [
-      "armor"
-    ],
-    "levels": [
-      {
-        "level": 1,
-        "effect": "體力上限下降5%，傷害+3%。"
-      },
-      {
-        "level": 2,
-        "effect": "體力上限下降10%，傷害+6%。"
-      },
-      {
-        "level": 3,
-        "effect": "體力上限下降60%，傷害+9%。"
       }
     ]
   }

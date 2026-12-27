@@ -47,13 +47,13 @@ test('會心、追擊分開顯示，不把不屈、防禦、部位或隨從傷�
 })
 
 test('僅計入融光活性的正面效果及技能等級已合計的套裝加成', () => {
-  const result = calculateDamageSummary([skill('gamewith-set-615ec22b68d3', 1), skill('hunting-instinct', 3)])
+  const result = calculateDamageSummary([skill('radiant-frenzy', 1), skill('hunting-instinct', 3)])
   assert.equal(result.damage, 22)
   assert.equal(result.radiantDamage, 22)
 })
 
 test('融光種黑角龍的背水之陣套裝效果計入傷害合計', () => {
-  const set = setSkills.find((entry) => entry.id === 'radiant-black-diablos-last-stand')
+  const set = setSkills.find((entry) => entry.id === 'black-diablos-desperation')
   assert.ok(set)
   const grant = set.grants.find((entry) => entry.skillName === '背水之陣')
   assert.ok(grant)
@@ -67,4 +67,10 @@ test('沒有可辨識的輸出效果時不顯示加總', () => {
   assert.equal(calculateDamageSummary([{ key: 'unknown', effect: '受到傷害時，傷害+99%。' }]).hasValues, false)
   assert.equal(calculateDamageSummary([{ key: 'flash-draw', effect: null }]).hasValues, false)
   assert.equal(calculateDamageSummary([skill('adversity', 1)]).hasValues, false)
+})
+
+test('GameKee S1 防具的優雅技能納入傷害估算', () => {
+  const result = calculateDamageSummary([{ key: 'gamekee-2151', effect: '技能發動時，傷害提升7%，持續60秒。' }])
+  assert.equal(result.damage, 7)
+  assert.equal(result.radiantDamage, 7)
 })
