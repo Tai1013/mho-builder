@@ -10,7 +10,7 @@ const damageSkills = new Set([
   'bento-lover', 'airborne', 'charge-enhancement', 'hunting-instinct', 'flash-draw',
   'spirit-bind-blade', 'demonic-strength', 'piercing-strike', 'charged-power-shot',
   'immovable-stance', 'stamina-conversion', 'capacity-boost', 'wrecker', 'pierce',
-  'intimidation', 'ammo-enhancement', 'morph-boost', 'radiant-frenzy', 'desperation',
+  'intimidation', 'ammo-enhancement', 'morph-boost', 'radiant-frenzy', 'radiant-power-surge', 'desperation',
   'gamekee-2151',
   'set:背水之陣',
   'gamekee-168', 'gamekee-169', 'gamekee-170', 'gamekee-171', 'gamekee-172',

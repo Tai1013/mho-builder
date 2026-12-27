@@ -106,3 +106,9 @@ test('蒼火套裝的 S1 傷害技能納入合計', () => {
   assert.equal(result.damage, 54)
   assert.equal(result.attack, 20)
 })
+
+test('融光怪力傷害百分比納入合計', () => {
+  const result = calculateDamageSummary([skill('radiant-power-surge', 3)])
+  assert.equal(result.damage, 9)
+  assert.equal(result.radiantDamage, 9)
+})
