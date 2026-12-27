@@ -16,6 +16,12 @@ const damageSkills = new Set([
 ])
 const elements: Element[] = ['火', '水', '雷', '冰', '龍']
 
+// 疊加型技能：依描述中的最大疊加層數，將每層效果乘至最高。
+const stackedDamageSkills = new Map<string, number>([
+  ['gamekee-2149', 3], ['gamekee-170', 4], ['gamekee-171', 2],
+  ['gamekee-175', 2], ['gamekee-178', 2], ['gamekee-183', 3], ['gamekee-184', 3],
+])
+
 export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'effect'>[]) {
   let attack = 0
   let damage = 0
@@ -49,6 +55,29 @@ export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'ef
     }
     if (['insight', 'unleashed', 'battle-spirit', 'weakspot-exploit'].includes(key)) {
       affinity += Number(effect.match(/會心率(?:\+|提升)(\d+)%/)?.[1] ?? 0)
+    }
+
+    const maxStacks = stackedDamageSkills.get(key) ?? Number(effect.match(/最多疊加(\d+)層/)?.[1] ?? 0)
+    if (maxStacks > 0) {
+      const perLayer = Number(
+        effect.match(/每層[^。]*?(?:提升|傷害提升|傷害\+)(\d+(?:\.\d+)?)%/)?.[1]
+        ?? effect.match(/(?:傷害|屬性傷害)(?:\+|提升)(\d+(?:\.\d+)?)%/)?.[1]
+        ?? 0,
+      )
+      const stackedAmount = perLayer * maxStacks
+      if (stackedAmount > 0) {
+        const element = elements.find((item) => effect.includes(`${item}屬性傷害`))
+        if (element) {
+          const bonus = bonuses.get(element) ?? { attack: 0, damage: 0, radiantDamage: 0 }
+          bonus.damage += stackedAmount
+          bonus.radiantDamage += stackedAmount
+          bonuses.set(element, bonus)
+        } else {
+          damage += stackedAmount
+          radiantDamage += stackedAmount
+        }
+        continue
+      }
     }
   }
 

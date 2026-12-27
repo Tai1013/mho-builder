@@ -7,9 +7,10 @@ const source = await readFile(new URL('../src/composables/damageSummary.ts', imp
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
 const { calculateDamageSummary } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
 const skills = JSON.parse(await readFile(new URL('../src/data/skills.json', import.meta.url), 'utf8'))
+const gamekeeSkills = JSON.parse(await readFile(new URL('../src/data/skills-gamekee.json', import.meta.url), 'utf8'))
 const setSkills = JSON.parse(await readFile(new URL('../src/data/set-skills.json', import.meta.url), 'utf8'))
 function skill(key, level) {
-  const entry = skills.find((s) => s.id === key)
+  const entry = [...skills, ...gamekeeSkills].find((s) => s.id === key)
   assert.ok(entry, `找不到技能 ${key}`)
   const effect = entry.levels.find((s) => s.level === level)?.effect
   assert.ok(effect, `找不到 ${key} Lv${level}`)
@@ -85,4 +86,14 @@ test('新龍雷狼龍的系列套裝技能可由 setSkill 關聯並發動', asyn
   assert.ok(setSkill)
   assert.equal(setSkill.requiredPieces, 2)
   assert.deepEqual(setSkill.series, ['zinogre'])
+})
+
+test('疊加型技能按最高層數計入傷害加成', () => {
+  const thunder = calculateDamageSummary([skill('gamekee-184', 1)])
+  assert.equal(thunder.elements.find((entry) => entry.element === '雷')?.damage, 6)
+  assert.equal(thunder.elements.find((entry) => entry.element === '雷')?.radiantDamage, 6)
+
+  const focus = calculateDamageSummary([skill('gamekee-170', 1)])
+  assert.equal(focus.damage, 8)
+  assert.equal(focus.radiantDamage, 8)
 })
