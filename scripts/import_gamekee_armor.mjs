@@ -4,12 +4,14 @@ import OpenCC from 'opencc-js'
 
 const root = path.resolve(import.meta.dirname, '..')
 const apply = process.argv.includes('--apply')
+const skillsOnly = process.argv.includes('--skills-only')
 const outputDir = apply ? path.join(root, 'src', 'data') : path.join('/tmp', 'mho-gamekee-generated')
 const baseUrl = 'https://www.gamekee.com'
 const armorCatalog = 'catalog_ca5cc01243f14219aa846f9988a6c834'
 const monsterCatalog = 'catalog_dd59f0e4885948a6a9ab357075ba5e69'
 const adventurerCatalog = 'catalog_547b21a972c8459c9e1f6954d4c90540'
 const buddyCatalog = 'catalog_c67eb82812c14822923d401479efa88c'
+const equipmentSkillCatalog = 'catalog_e732f31c60fc449fb9312e26da149e97'
 const toTraditional = OpenCC.Converter({ from: 'cn', to: 'tw' })
 
 const seriesConfig = {
@@ -264,6 +266,38 @@ for (const entry of armorList) {
   }
 }
 
+// 新賽季裝備技能可能尚未出現在目前防具部件的技能列；直接從 GameKee 裝備技能圖鑑收錄 S1–S3 防具技能。
+const equipmentSkillItems = (await getJson(`${baseUrl}/api/games/mho/catalogs/${equipmentSkillCatalog}/generic/items`)).items
+for (const item of equipmentSkillItems.filter((entry) =>
+  (entry.sources ?? []).includes('armor') && (entry.seasons ?? []).some((season) => ['S1', 'S2', 'S3'].includes(season)),
+)) {
+  const sourceName = traditional(item.name)
+  const existing = skillByName.get(sourceName) ?? skillById.get(skillAliases[sourceName])
+  if (existing) continue
+
+  const detail = await getJson(`${baseUrl}/api/games/mho/catalogs/${equipmentSkillCatalog}/generic/items?id=${item.id}&view=detail`)
+  const skillId = `gamekee-${item.sourceId ?? detail.sourceId ?? item.id}`
+  const levels = (detail.levels ?? []).map((level) => ({
+    level: Number(level.level),
+    effect: traditional(level.description ?? ''),
+  })).filter((level) => level.level > 0 && level.effect)
+  if (!levels.length) {
+    console.warn(`WARN seasonal armor skill has no levels: ${sourceName}`)
+    continue
+  }
+
+  skillExtras.set(skillId, {
+    id: skillId,
+    name: sourceName,
+    nameEn: null,
+    description: traditional(detail.description ?? item.description ?? ''),
+    maxLevel: Number(detail.max_level ?? item.maxLevel ?? Math.max(...levels.map((level) => level.level))),
+    sources: ['armor'],
+    levels,
+    seasons: detail.seasons ?? item.seasons,
+  })
+}
+
 for (const skill of skillExtras.values()) skill.levels.sort((a, b) => a.level - b.level)
 const monsterItems = (await getJson(`${baseUrl}/api/games/mho/catalogs/${monsterCatalog}/generic/items`)).items
 const existingMonsterByName = new Map(existingMonsters.map((monster) => [monster.name, monster]))
@@ -343,7 +377,7 @@ for (const item of buddyItems) {
 }
 
 async function localizeImages(records, folder) {
-  if (!apply) return
+  if (!apply || skillsOnly) return
   const imageDir = path.join(root, 'public/images', folder)
   fs.mkdirSync(imageDir, { recursive: true })
   let nextImage = 0
@@ -364,18 +398,22 @@ async function localizeImages(records, folder) {
   }))
 }
 
-await localizeImages(gamekeeMonsters, 'gamekee-monsters')
-await localizeImages(adventurerUpdates, 'gamekee-adventurers')
-await localizeImages(buddyUpdates, 'gamekee-buddies')
+if (!skillsOnly) {
+  await localizeImages(gamekeeMonsters, 'gamekee-monsters')
+  await localizeImages(adventurerUpdates, 'gamekee-adventurers')
+  await localizeImages(buddyUpdates, 'gamekee-buddies')
+}
 
 fs.mkdirSync(outputDir, { recursive: true })
-fs.writeFileSync(path.join(outputDir, 'armor-gamekee.json'), JSON.stringify(seriesOut))
-fs.writeFileSync(path.join(outputDir, 'armor-gamekee-upgrades.json'), JSON.stringify(armorUpgrades))
 fs.writeFileSync(path.join(outputDir, 'skills-gamekee.json'), JSON.stringify([...skillExtras.values()]))
-fs.writeFileSync(path.join(outputDir, 'monsters-gamekee.json'), JSON.stringify(gamekeeMonsters))
-fs.writeFileSync(path.join(outputDir, 'adventurers-gamekee.json'), JSON.stringify(adventurerUpdates))
-fs.writeFileSync(path.join(outputDir, 'buddies-gamekee.json'), JSON.stringify(buddyUpdates))
-console.log(`Generated ${seriesOut.length} new series, ${armorUpgrades.length} rarity upgrades, ${seriesOut.reduce((count, series) => count + Object.keys(series.pieces).length, 0)} new pieces, ${skillExtras.size} added skills, ${gamekeeMonsters.length} monster icons, ${adventurerUpdates.length} adventurers, ${buddyUpdates.length} buddies in ${outputDir}${apply ? ' (applied)' : ' (preview)'}`)
+if (!skillsOnly) {
+  fs.writeFileSync(path.join(outputDir, 'armor-gamekee.json'), JSON.stringify(seriesOut))
+  fs.writeFileSync(path.join(outputDir, 'armor-gamekee-upgrades.json'), JSON.stringify(armorUpgrades))
+  fs.writeFileSync(path.join(outputDir, 'monsters-gamekee.json'), JSON.stringify(gamekeeMonsters))
+  fs.writeFileSync(path.join(outputDir, 'adventurers-gamekee.json'), JSON.stringify(adventurerUpdates))
+  fs.writeFileSync(path.join(outputDir, 'buddies-gamekee.json'), JSON.stringify(buddyUpdates))
+}
+console.log(`Generated ${seriesOut.length} new series, ${armorUpgrades.length} rarity upgrades, ${seriesOut.reduce((count, series) => count + Object.keys(series.pieces).length, 0)} new pieces, ${skillExtras.size} added skills${skillsOnly ? '' : `, ${gamekeeMonsters.length} monster icons, ${adventurerUpdates.length} adventurers, ${buddyUpdates.length} buddies`} in ${outputDir}${apply ? ' (applied)' : ' (preview)'}`)
 if (unmatchedSeries.length) console.log('Unmatched series:', unmatchedSeries.join('、'))
 if (unmatchedMonsters.length) console.log('Unmatched monsters:', unmatchedMonsters.join('、'))
 if (unmatchedAdventurers.length) console.log('Unmatched adventurers:', unmatchedAdventurers.join('、'))

@@ -4,7 +4,7 @@
 
 **所有面向使用者的繁體中文文字，來源優先順序相反：GameWith.ai → GameKee。** 包含角色/隨從/魔物名稱、技能名稱與說明、防具系列名稱及其他術語；GameWith.ai 有繁中名稱或原文時，必須保留該用語，不可被 GameKee 的簡體機翻覆蓋。GameKee 文字只在 GameWith.ai 沒有對應內容時作候補，使用 OpenCC 轉繁體後仍要人工核對語意及專案既有術語；OpenCC 只轉字形，不等於翻譯。新增的角色或隨從若 GameWith.ai 尚無頁面，暫用 GameKee 轉繁體結果並人工核對，不推測譯名。若兩邊都缺少技能說明或等級效果，再用 MHO Hub 技能頁補充；MHO Hub 不用來新增防具或魔物。
 
-GameKee 防具圖鑑可檢視單套各部位的技能和稀有度資料，並包含 R15–R17。其公開目錄 API 為 `https://www.gamekee.com/api/games/mho/catalogs/catalog_ca5cc01243f14219aa846f9988a6c834/generic/items`；以 `?id=<圖鑑項目 id>&view=detail` 取得單套詳情。執行 `npm run data:gamekee` 會更新既有防具 R15–R17 階段、十套 S1 防具、GameKee 有提供的魔物圖示、冒險者/隨從頭像與欄位及缺漏技能，隨從清單會依 SSR → SR → R 排序，並使用 OpenCC 轉成繁體中文。對於已有 GameWith.ai 名稱的角色與隨從，匯入器必須保留 GameWith.ai 的名稱；只有 GameWith.ai 尚無對應名稱時才用 GameKee 文字候補。CDN 圖片會下載到 `public/images/gamekee-*/`，避免防盜連造成破圖。匯入前仍須檢查系列對應、部位完整性、技能等級及來源更新時間，不要只依目錄卡片摘要填資料。GameKee 目前未提供 27 隻小型／特殊魔物的對應圖示，這些項目保留原圖。
+GameKee 防具圖鑑可檢視單套各部位的技能和稀有度資料，並包含 R15–R17。其公開目錄 API 為 `https://www.gamekee.com/api/games/mho/catalogs/catalog_ca5cc01243f14219aa846f9988a6c834/generic/items`；以 `?id=<圖鑑項目 id>&view=detail` 取得單套詳情。裝備技能圖鑑為 `catalog_e732f31c60fc449fb9312e26da149e97`，可取得賽季技能的完整等級效果。執行 `npm run data:gamekee` 會更新既有防具 R15–R17 階段、十套 S1 防具、S1–S3 防具裝備技能、GameKee 有提供的魔物圖示、冒險者/隨從頭像與欄位及缺漏技能，隨從清單會依 SSR → SR → R 排序，並使用 OpenCC 轉成繁體中文。目前技能目錄已提供的防具賽季技能為 S1；S2、S3 上架後同一匯入流程會自動納入。需要只更新技能時可執行 `npm run data:gamekee -- --skills-only`，不改動其他資料或下載圖檔。對於已有 GameWith.ai 名稱的角色與隨從，匯入器必須保留 GameWith.ai 的名稱；只有 GameWith.ai 尚無對應名稱時才用 GameKee 文字候補。CDN 圖片會下載到 `public/images/gamekee-*/`，避免防盜連造成破圖。匯入前仍須檢查系列對應、部位完整性、技能等級及來源更新時間，不要只依目錄卡片摘要填資料。GameKee 目前未提供 27 隻小型／特殊魔物的對應圖示，這些項目保留原圖。
 
 抓取會下載數百個頁面，解析器會一次產生多份 JSON；**不要在第一次解析時直接輸出到 `src/data/`**。先在系統暫存目錄產生，再檢查差異。
 

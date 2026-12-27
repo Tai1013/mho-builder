@@ -13,6 +13,8 @@ export interface Skill {
   maxLevel: number
   sources: ('armor' | 'weapon' | 'set')[]
   levels: SkillLevel[]
+  /** GameKee seasonal equipment skills (e.g. S1). */
+  seasons?: string[]
 }
 
 export interface SetSkillGrant {

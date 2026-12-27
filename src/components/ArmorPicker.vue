@@ -29,6 +29,7 @@ import type { ArmorPiece, PartId, Stage } from '../types'
 import MonsterIcon from './MonsterIcon.vue'
 import SelectChip from './SelectChip.vue'
 import CompactInput from './CompactInput.vue'
+import { publicAssetUrl } from '../utils/publicAssetUrl'
 
 const { slots, activePart, targetRarity, equip, unequip, equipSeries, closePicker } = useBuild()
 
@@ -404,7 +405,13 @@ onBeforeUnmount(() => {
                       :aria-pressed="selectedSkillSet.has(s.id)"
                       @click="filters.toggleSkill(s.id)"
                     >
-                      <span class="skill-name">{{ s.name }}</span>
+                      <span class="skill-name">
+                        {{ s.name }}
+                        <span v-for="season in s.seasons" :key="season" class="season-tag">
+                          <img :src="publicAssetUrl(`/images/equipment-seasons/${season.toLowerCase()}.svg`)" :alt="season" />
+                          {{ season }}
+                        </span>
+                      </span>
                       <template v-if="showSkillDescriptions">
                         <span v-if="s.description" class="skill-description">{{ s.description }}</span>
                         <span v-else class="skill-description">暫無說明資料</span>
@@ -926,6 +933,24 @@ onBeforeUnmount(() => {
 }
 .detailed .skill-name {
   font-weight: 700;
+}
+.season-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  padding: 1px 5px 1px 2px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1.4;
+  vertical-align: 1px;
+}
+.season-tag img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
 }
 .skill-description {
   color: var(--muted);
