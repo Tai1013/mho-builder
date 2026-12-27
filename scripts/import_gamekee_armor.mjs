@@ -8,6 +8,8 @@ const outputDir = apply ? path.join(root, 'src', 'data') : path.join('/tmp', 'mh
 const baseUrl = 'https://www.gamekee.com'
 const armorCatalog = 'catalog_ca5cc01243f14219aa846f9988a6c834'
 const monsterCatalog = 'catalog_dd59f0e4885948a6a9ab357075ba5e69'
+const adventurerCatalog = 'catalog_547b21a972c8459c9e1f6954d4c90540'
+const buddyCatalog = 'catalog_c67eb82812c14822923d401479efa88c'
 const toTraditional = OpenCC.Converter({ from: 'cn', to: 'tw' })
 
 const seriesConfig = {
@@ -88,6 +90,43 @@ const monsterNameAliases = {
   融光種大賊龍: '融光種大凶豺龍',
   融光種大痺賊龍: '融光種大凶顎龍',
   融光種骨錘龍: '融光種骨鎚龍',
+}
+const adventurerIdsBySourceId = {
+  '101001': 'pyro', '101002': 'luxheart', '101003': 'freya', '102002': 'midori',
+  '102004': 'ryunosuke', '104001': 'keres', '104002': 'raya', '104004': 'haze',
+  '105001': 'rhodes', '107001': 'ouyang-varen', '107002': 'arkaya', '107004': 'vitrana',
+  '110001': 'yumia', '113001': 'pepper', '114002': 'madelyn', '114003': 'luka', '114004': 'stylia',
+}
+const buddyIdsBySourceId = {
+  '320001': 'icarus', '320002': 'lido', '320003': 'aku', '320004': 'aloo', '320005': 'shadow',
+  '320006': 'wolfe', '320007': 'viper', '320008': 'pupo', '320009': 'boomie', '320011': 'zira',
+  '320012': 'alon', '320013': 'horn', '320023': 'fortie', '320027': 'falee-hendsom',
+  '320028': 'barim', '320033': 'ravinge', '320037': 'kojiro', '320038': 'pipa', '320039': 'hoppy',
+  '320040': 'devu', '320041': 'daisho', '320042': 'nailu', '320043': 'aryo', '320044': 'ro',
+  '320045': 'thornwind', '320046': 'esco', '320053': 'blademaster', '320054': 'pheasant',
+  '320055': 'elwin', '320080': 'banako', '320081': 'nako', '320082': 'ario', '320087': 'tidal-claw',
+  '320088': 'sand-velvet', '320089': 'reefcore', '320090': 'sand-echo', '320091': 'tidal-sound',
+  '320092': 'golden-bell', '320116': 'ron', '320117': 'mac', '320126': 'bladey', '320127': 'mith',
+}
+const roleLabels = { 進擊型: '進擊', 崩壞型: '控場', 支援型: '輔助' }
+const weaponAliases = { 盾斧: '充能斧', 重弩炮: '重弩槍', 重弩砲: '重弩槍' }
+const heroIds = [
+  'fated-adventurer',
+]
+const adventurerNameOverrides = {
+  '104002': '菈雅',
+  '107001': '法里歐',
+  '107004': '薇特拉娜',
+  '110001': '尤米婭',
+  '114004': '絲特莉雅',
+}
+const buddyNameOverrides = {
+  '320004': '阿祿',
+  '320007': '九重葛',
+  '320023': '托奇',
+  '320038': '劈啪',
+  '320043': '捷塔',
+  '320045': '棘風',
 }
 
 const traditional = (text) => toTraditional(String(text ?? ''))
@@ -246,32 +285,96 @@ for (const item of monsterItems) {
   gamekeeMonsters.push({ id, name, nameEn: null, image: item.iconUrl ?? item.image, visage: null, size: '大型' })
 }
 
-if (apply) {
-  const imageDir = path.join(root, 'public/images/gamekee-monsters')
+const adventurerItems = (await getJson(`${baseUrl}/api/games/mho/catalogs/${adventurerCatalog}/generic/items`)).items
+const existingAdventurers = JSON.parse(fs.readFileSync(path.join(root, 'src/data/adventurers.json'), 'utf8'))
+const adventurerUpdates = []
+const hero = adventurerItems.find((item) => item.sourceId === '1')
+if (hero) {
+  adventurerUpdates.push({
+    id: heroIds[0],
+    name: '主角冒險者',
+    image: hero.iconUrl ?? hero.image,
+    weapon: '全武器',
+    element: '全屬性',
+    type: '全類型',
+  })
+}
+const unmatchedAdventurers = []
+for (const item of adventurerItems.filter((entry) => entry.sourceId !== '1')) {
+  const id = adventurerIdsBySourceId[item.sourceId]
+  if (!id) {
+    unmatchedAdventurers.push(item.name)
+    continue
+  }
+  const weaponName = traditional(item.element)
+  const specialty = traditional(item.specialization?.name)
+  const role = roleLabels[traditional(item.role)]
+  const existing = existingAdventurers.find((adventurer) => adventurer.id === id)
+  adventurerUpdates.push({
+    id,
+    name: adventurerNameOverrides[item.sourceId] ?? existing?.name ?? traditional(item.name),
+    image: item.iconUrl ?? item.image,
+    weapon: weaponAliases[weaponName] ?? weaponName,
+    element: specialty === '全屬性' ? specialty : specialty.replace(/屬性$/, ''),
+    type: role ?? existing?.type ?? '輔助',
+  })
+}
+
+const buddyItems = (await getJson(`${baseUrl}/api/games/mho/catalogs/${buddyCatalog}/generic/items`)).items
+const buddyUpdates = []
+const unmatchedBuddies = []
+for (const item of buddyItems) {
+  const id = buddyIdsBySourceId[item.sourceId]
+  if (!id) {
+    unmatchedBuddies.push(item.name)
+    continue
+  }
+  const role = roleLabels[traditional(item.role)]
+  const existing = JSON.parse(fs.readFileSync(path.join(root, 'src/data/buddies.json'), 'utf8')).find((buddy) => buddy.id === id)
+  buddyUpdates.push({
+    id,
+    name: buddyNameOverrides[item.sourceId] ?? existing?.name ?? traditional(item.name),
+    image: item.iconUrl ?? item.image,
+    rarity: item.type,
+    type: role ?? '輔助',
+  })
+}
+
+async function localizeImages(records, folder) {
+  if (!apply) return
+  const imageDir = path.join(root, 'public/images', folder)
   fs.mkdirSync(imageDir, { recursive: true })
   let nextImage = 0
   await Promise.all(Array.from({ length: 6 }, async () => {
-    while (nextImage < gamekeeMonsters.length) {
-      const monster = gamekeeMonsters[nextImage++]
-      const filename = `${monster.id}.png`
+    while (nextImage < records.length) {
+      const record = records[nextImage++]
+      const filename = `${record.id}.png`
       const filePath = path.join(imageDir, filename)
       if (!fs.existsSync(filePath) || fs.statSync(filePath).size < 1000) {
-        const response = await fetch(monster.image, { headers: { Referer: 'https://www.gamekee.com/' } })
+        const response = await fetch(record.image, { headers: { Referer: 'https://www.gamekee.com/' } })
         if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) {
-          throw new Error(`GameKee monster image download failed: ${monster.name} (${response.status})`)
+          throw new Error(`GameKee image download failed: ${record.name} (${response.status})`)
         }
         fs.writeFileSync(filePath, Buffer.from(await response.arrayBuffer()))
       }
-      monster.image = `/images/gamekee-monsters/${filename}`
+      record.image = `/images/${folder}/${filename}`
     }
   }))
 }
+
+await localizeImages(gamekeeMonsters, 'gamekee-monsters')
+await localizeImages(adventurerUpdates, 'gamekee-adventurers')
+await localizeImages(buddyUpdates, 'gamekee-buddies')
 
 fs.mkdirSync(outputDir, { recursive: true })
 fs.writeFileSync(path.join(outputDir, 'armor-gamekee.json'), JSON.stringify(seriesOut))
 fs.writeFileSync(path.join(outputDir, 'armor-gamekee-upgrades.json'), JSON.stringify(armorUpgrades))
 fs.writeFileSync(path.join(outputDir, 'skills-gamekee.json'), JSON.stringify([...skillExtras.values()]))
 fs.writeFileSync(path.join(outputDir, 'monsters-gamekee.json'), JSON.stringify(gamekeeMonsters))
-console.log(`Generated ${seriesOut.length} new series, ${armorUpgrades.length} rarity upgrades, ${seriesOut.reduce((count, series) => count + Object.keys(series.pieces).length, 0)} new pieces, ${skillExtras.size} added skills, ${gamekeeMonsters.length} GameKee monster images, ${unmatchedSeries.length} unmatched armor series, ${unmatchedMonsters.length} unmatched monsters in ${outputDir}${apply ? ' (applied)' : ' (preview)'}`)
+fs.writeFileSync(path.join(outputDir, 'adventurers-gamekee.json'), JSON.stringify(adventurerUpdates))
+fs.writeFileSync(path.join(outputDir, 'buddies-gamekee.json'), JSON.stringify(buddyUpdates))
+console.log(`Generated ${seriesOut.length} new series, ${armorUpgrades.length} rarity upgrades, ${seriesOut.reduce((count, series) => count + Object.keys(series.pieces).length, 0)} new pieces, ${skillExtras.size} added skills, ${gamekeeMonsters.length} monster icons, ${adventurerUpdates.length} adventurers, ${buddyUpdates.length} buddies in ${outputDir}${apply ? ' (applied)' : ' (preview)'}`)
 if (unmatchedSeries.length) console.log('Unmatched series:', unmatchedSeries.join('、'))
 if (unmatchedMonsters.length) console.log('Unmatched monsters:', unmatchedMonsters.join('、'))
+if (unmatchedAdventurers.length) console.log('Unmatched adventurers:', unmatchedAdventurers.join('、'))
+if (unmatchedBuddies.length) console.log('Unmatched buddies:', unmatchedBuddies.join('、'))

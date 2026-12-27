@@ -31,9 +31,8 @@ const canZip = typeof CompressionStream !== 'undefined' && typeof DecompressionS
 export async function toShareCode(name: string, code: string): Promise<string> {
   const p = new URLSearchParams(code)
   const arr = [VERSION, name, p.get('r') ?? '', ...PART_IDS.map((part) => p.get(part) ?? '')]
-  const crew = [p.get('a') ?? '', p.get('b') ?? '']
-  if (crew[1]) arr.push(...crew)
-  else if (crew[0]) arr.push(crew[0])
+  const crew = [p.get('a') ?? '', p.get('b') ?? '', p.get('aw') ?? '', p.get('at') ?? '', p.get('ae') ?? '']
+  if (crew.some(Boolean)) arr.push(...crew)
   const json = JSON.stringify(arr)
   const bytes = new TextEncoder().encode(json)
   if (canZip) {
@@ -74,11 +73,14 @@ export async function fromShareCode(text: string, opts: { allowEmpty?: boolean }
     if (!Array.isArray(arr) || arr[0] !== VERSION) return null
     const [, name, r, ...rest] = arr
     const parts = rest.slice(0, PART_IDS.length)
-    const [a, b] = rest.slice(PART_IDS.length)
+    const [a, b, aw, at, ae] = rest.slice(PART_IDS.length)
     const p = new URLSearchParams()
     if (typeof r === 'string' && r) p.set('r', r)
     if (typeof a === 'string' && a) p.set('a', a)
     if (typeof b === 'string' && b) p.set('b', b)
+    if (typeof aw === 'string' && aw) p.set('aw', aw)
+    if (typeof at === 'string' && at) p.set('at', at)
+    if (typeof ae === 'string' && ae) p.set('ae', ae)
     PART_IDS.forEach((part, i) => {
       if (typeof parts[i] === 'string' && parts[i]) p.set(part, parts[i])
     })
@@ -91,12 +93,12 @@ export async function fromShareCode(text: string, opts: { allowEmpty?: boolean }
 /** 用網站目前的資料重新整理：不存在、技能等級不確定、超過稀有度上限的部件會被拿掉 */
 function normalize(name: string, code: string, opts: { allowEmpty?: boolean }): ImportedBuild | null {
   const p = new URLSearchParams(code)
-  const { slots, targetRarity, adventurer, buddy } = decodeBuild(code)
+  const { slots, targetRarity, adventurer, buddy, adventurerWeapon, adventurerType, adventurerElement } = decodeBuild(code)
   const kept = PART_IDS.filter((part) => slots[part].pieceId).length
   if (!kept && !opts.allowEmpty) return null
   return {
     name: name.trim().slice(0, 30),
-    code: encodeBuild(slots, targetRarity, { adventurer, buddy }),
+    code: encodeBuild(slots, targetRarity, { adventurer, buddy, adventurerWeapon, adventurerType, adventurerElement }),
     skipped: PART_IDS.filter((part) => p.has(part)).length - kept,
   }
 }

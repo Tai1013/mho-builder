@@ -1,24 +1,33 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CREW_LABEL, type CrewKind, adventurerMap, buddyMap, crewMeta } from '../data'
+import { CREW_LABEL, PROTAGONIST_ID, type CrewKind, adventurerMap, buddyMap, crewMeta } from '../data'
 import { useBuild } from '../composables/useBuild'
 import CrewImage from './CrewImage.vue'
 
 /** 裝備最上面的左右兩格：冒險者、隨從。點一下打開選擇視窗 */
 const props = defineProps<{ kind: CrewKind; compact?: boolean }>()
 const emit = defineEmits<{ open: [] }>()
-const { adventurer, buddy, setAdventurer, setBuddy } = useBuild()
+const { adventurer, adventurerWeapon, adventurerType, adventurerElement, buddy, setAdventurer, setBuddy } = useBuild()
 
 const label = computed(() => CREW_LABEL[props.kind])
-const picked = computed(() =>
-  props.kind === 'adventurer'
+const picked = computed(() => {
+  const selected = props.kind === 'adventurer'
     ? adventurer.value
       ? adventurerMap.get(adventurer.value)
       : undefined
     : buddy.value
       ? buddyMap.get(buddy.value)
-      : undefined,
-)
+      : undefined
+  if (selected && props.kind === 'adventurer' && selected.id === PROTAGONIST_ID) {
+    return {
+      ...selected,
+      weapon: adventurerWeapon.value,
+      element: adventurerElement.value,
+      type: adventurerType.value,
+    }
+  }
+  return selected
+})
 function clear() {
   if (props.kind === 'adventurer') setAdventurer(null)
   else setBuddy(null)

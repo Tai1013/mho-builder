@@ -1,5 +1,19 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { PART_IDS, adventurerMap, buddyMap, fitsTarget, pieceMap, setSkillMap, seriesMap, skillMap, stageFor } from '../data'
+import {
+  ADVENTURER_ELEMENTS,
+  ADVENTURER_TYPES,
+  PART_IDS,
+  PROTAGONIST_ID,
+  PROTAGONIST_WEAPONS,
+  adventurerMap,
+  buddyMap,
+  fitsTarget,
+  pieceMap,
+  setSkillMap,
+  seriesMap,
+  skillMap,
+  stageFor,
+} from '../data'
 import type { ArmorPiece, PartId, SetSkill, Skill, Stage } from '../types'
 import { type BuildSlots, decodeBuild, emptySlots, encodeBuild, hasBuildData, isPlainCode } from './buildCode'
 import { fromShareCode, toShareCode } from './shareCode'
@@ -120,12 +134,21 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
 
 /** 把一組配裝代碼算成清單要顯示的內容 */
 export function summarizeBuild(code: string) {
-  const { slots, adventurer, buddy } = decodeBuild(code)
+  const { slots, adventurer, buddy, adventurerWeapon, adventurerType, adventurerElement } = decodeBuild(code)
   const equipped = computeEquipped(slots)
   const setStatuses = computeSetStatuses(equipped)
+  const selectedAdventurer = adventurer ? adventurerMap.get(adventurer) : undefined
   return {
     slots,
-    adventurer: adventurer ? adventurerMap.get(adventurer) : undefined,
+    adventurer:
+      selectedAdventurer?.id === PROTAGONIST_ID
+        ? {
+            ...selectedAdventurer,
+            weapon: adventurerWeapon ?? selectedAdventurer.weapon,
+            element: adventurerElement ?? selectedAdventurer.element,
+            type: adventurerType ?? selectedAdventurer.type,
+          }
+        : selectedAdventurer,
     buddy: buddy ? buddyMap.get(buddy) : undefined,
     equipped,
     setStatuses,
@@ -138,6 +161,9 @@ const slots = reactive(emptySlots())
 const targetRarity = ref<number | 'max'>('max')
 /** 裝備最上面左右兩格：冒險者、隨從（只記錄選了誰，不影響技能） */
 const adventurer = ref<string | null>(null)
+const adventurerWeapon = ref<string>('全武器')
+const adventurerType = ref<string>('全類型')
+const adventurerElement = ref<string>('全屬性')
 const buddy = ref<string | null>(null)
 const activePart = ref<PartId>('head')
 const pickerOpen = ref(false)
@@ -146,6 +172,9 @@ function applyCode(code: string) {
   const decoded = decodeBuild(code)
   targetRarity.value = decoded.targetRarity
   adventurer.value = decoded.adventurer
+  adventurerWeapon.value = decoded.adventurerWeapon ?? '全武器'
+  adventurerType.value = decoded.adventurerType ?? '全類型'
+  adventurerElement.value = decoded.adventurerElement ?? '全屬性'
   buddy.value = decoded.buddy
   for (const part of PART_IDS) Object.assign(slots[part], decoded.slots[part])
 }
@@ -187,7 +216,13 @@ async function readHash() {
 }
 async function writeHash() {
   if (!hashReady) return
-  const code = encodeBuild(slots, targetRarity.value, { adventurer: adventurer.value, buddy: buddy.value })
+  const code = encodeBuild(slots, targetRarity.value, {
+    adventurer: adventurer.value,
+    buddy: buddy.value,
+    adventurerWeapon: adventurerWeapon.value,
+    adventurerType: adventurerType.value,
+    adventurerElement: adventurerElement.value,
+  })
   store(code)
   const seq = ++writeSeq
   const share = code ? await toShareCode('', code) : ''
@@ -215,7 +250,7 @@ window.addEventListener('hashchange', () => {
   if (performance.now() < ignoreHashUntil) writeHash()
   else readHash()
 })
-watch([slots, targetRarity, adventurer, buddy], writeHash, { deep: true })
+watch([slots, targetRarity, adventurer, adventurerWeapon, adventurerType, adventurerElement, buddy], writeHash, { deep: true })
 
 // ---------- 動作 ----------
 function equip(pieceId: string) {
@@ -231,7 +266,22 @@ function unequip(part: PartId) {
 }
 /** 選冒險者／隨從；null 是不選 */
 function setAdventurer(id: string | null) {
+  const previous = adventurer.value
   adventurer.value = id && adventurerMap.has(id) ? id : null
+  if (adventurer.value !== PROTAGONIST_ID || previous !== PROTAGONIST_ID) {
+    adventurerWeapon.value = '全武器'
+    adventurerType.value = '全類型'
+    adventurerElement.value = '全屬性'
+  }
+}
+function setAdventurerWeapon(weapon: string) {
+  if (PROTAGONIST_WEAPONS.includes(weapon as (typeof PROTAGONIST_WEAPONS)[number])) adventurerWeapon.value = weapon
+}
+function setAdventurerType(type: string) {
+  if (ADVENTURER_TYPES.includes(type as (typeof ADVENTURER_TYPES)[number])) adventurerType.value = type
+}
+function setAdventurerElement(element: string) {
+  if (ADVENTURER_ELEMENTS.includes(element as (typeof ADVENTURER_ELEMENTS)[number])) adventurerElement.value = element
 }
 function setBuddy(id: string | null) {
   buddy.value = id && buddyMap.has(id) ? id : null
@@ -239,6 +289,9 @@ function setBuddy(id: string | null) {
 function clearAll() {
   for (const part of PART_IDS) unequip(part)
   adventurer.value = null
+  adventurerWeapon.value = '全武器'
+  adventurerType.value = '全類型'
+  adventurerElement.value = '全屬性'
   buddy.value = null
 }
 function setRarity(part: PartId, rarity: number) {
@@ -281,7 +334,13 @@ const setStatuses = computed(() => computeSetStatuses(equipped.value))
 const aggregatedSkills = computed(() => computeSkills(equipped.value, setStatuses.value))
 /** 目前配裝的代碼（跟網址 # 後面一樣），用來比對清單裡哪一組是目前的配裝 */
 const currentCode = computed(() =>
-  encodeBuild(slots, targetRarity.value, { adventurer: adventurer.value, buddy: buddy.value }),
+  encodeBuild(slots, targetRarity.value, {
+    adventurer: adventurer.value,
+    buddy: buddy.value,
+    adventurerWeapon: adventurerWeapon.value,
+    adventurerType: adventurerType.value,
+    adventurerElement: adventurerElement.value,
+  }),
 )
 
 export function useBuild() {
@@ -289,8 +348,14 @@ export function useBuild() {
     slots,
     targetRarity,
     adventurer,
+    adventurerWeapon,
+    adventurerType,
+    adventurerElement,
     buddy,
     setAdventurer,
+    setAdventurerWeapon,
+    setAdventurerType,
+    setAdventurerElement,
     setBuddy,
     activePart,
     pickerOpen,

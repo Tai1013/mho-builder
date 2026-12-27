@@ -102,6 +102,8 @@ export interface Buddy {
   id: string
   name: string
   image: string
+  /** 稀有度：SSR／SR／R；供隨從清單排序 */
+  rarity?: 'SSR' | 'SR' | 'R'
   /** 類型：進擊／控場／輔助 */
   type: string
 }

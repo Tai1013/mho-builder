@@ -1,65 +1,9 @@
 [
   {
-    "id": "fated-adventurer-great-sword",
+    "id": "fated-adventurer",
     "name": "主角冒險者",
     "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "大劍",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-long-sword",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "太刀",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-dual-blades",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "雙劍",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-lance",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "長槍",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-hammer",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "大錘",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-charge-blade",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "充能斧",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-heavy-bowgun",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "重弩槍",
-    "element": "全屬性",
-    "type": "全類型"
-  },
-  {
-    "id": "fated-adventurer-bow",
-    "name": "主角冒險者",
-    "image": "https://img.gamewith.jp/img/cd96695f67ffdcfebc7b72769dc6e810.png",
-    "weapon": "弓",
+    "weapon": "全武器",
     "element": "全屬性",
     "type": "全類型"
   },

@@ -1,19 +1,46 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CREW_LABEL, type CrewKind, adventurers, buddies, crewMeta } from '../data'
+import {
+  ADVENTURER_ELEMENTS,
+  ADVENTURER_BUDDY_IDS,
+  ADVENTURER_TYPES,
+  CREW_LABEL,
+  PROTAGONIST_ID,
+  PROTAGONIST_WEAPONS,
+  type CrewKind,
+  adventurers,
+  buddies,
+  crewMeta,
+} from '../data'
 import { useBuild } from '../composables/useBuild'
 import { useModalHistory } from '../composables/useModalHistory'
 import type { Adventurer, Buddy } from '../types'
 import CrewImage from './CrewImage.vue'
+import SelectChip from './SelectChip.vue'
 
 /** 選冒險者／隨從的視窗：上面可切換兩種，選好就關閉；再點一次目前選的會取消 */
 const props = defineProps<{ kind: CrewKind }>()
 const emit = defineEmits<{ close: [] }>()
-const { adventurer, buddy, setAdventurer, setBuddy } = useBuild()
+const {
+  adventurer,
+  adventurerWeapon,
+  adventurerType,
+  adventurerElement,
+  buddy,
+  setAdventurer,
+  setAdventurerWeapon,
+  setAdventurerType,
+  setAdventurerElement,
+  setBuddy,
+} = useBuild()
 
 const kind = ref<CrewKind>(props.kind)
 const KINDS: CrewKind[] = ['adventurer', 'buddy']
 const selectedId = computed(() => (kind.value === 'adventurer' ? adventurer.value : buddy.value))
+const protagonistEditing = ref(kind.value === 'adventurer' && selectedId.value === PROTAGONIST_ID)
+const weaponOptions = PROTAGONIST_WEAPONS.map((weapon) => ({ value: weapon, label: weapon }))
+const elementOptions = ADVENTURER_ELEMENTS.map((element) => ({ value: element, label: element }))
+const typeOptions = ADVENTURER_TYPES.map((type) => ({ value: type, label: type }))
 
 /** 順序照資料（主角冒險者在前，再來依稀有度） */
 const items = computed<(Adventurer | Buddy)[]>(() => (kind.value === 'adventurer' ? adventurers : buddies))
@@ -22,10 +49,32 @@ function close() {
   emit('close')
 }
 function choose(id: string) {
+  if (kind.value === 'adventurer' && id === PROTAGONIST_ID) {
+    if (selectedId.value === PROTAGONIST_ID) {
+      setAdventurer(null)
+      protagonistEditing.value = false
+    } else {
+      setAdventurer(id)
+      protagonistEditing.value = true
+    }
+    return
+  }
   const next = selectedId.value === id ? null : id
-  if (kind.value === 'adventurer') setAdventurer(next)
-  else setBuddy(next)
+  if (kind.value === 'adventurer') {
+    setAdventurer(next)
+    if (next) {
+      const buddyId = ADVENTURER_BUDDY_IDS[next as keyof typeof ADVENTURER_BUDDY_IDS]
+      if (buddyId) setBuddy(buddyId)
+    }
+  } else setBuddy(next)
+  protagonistEditing.value = false
   close()
+}
+function itemMeta(item: Adventurer | Buddy): string[] {
+  if (kind.value === 'adventurer' && item.id === PROTAGONIST_ID) {
+    return [`${adventurerWeapon.value}・${adventurerElement.value}`, adventurerType.value]
+  }
+  return crewMeta(item)
 }
 
 // 打開、切換種類時：有選的就捲到那一格，沒有就回到最上面
@@ -41,7 +90,10 @@ function scrollToSelected() {
   const offset = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
   list.scrollTo({ top: Math.max(0, offset - (list.clientHeight - el.offsetHeight) / 2) })
 }
-watch(kind, () => nextTick(scrollToSelected))
+watch(kind, () => {
+  protagonistEditing.value = kind.value === 'adventurer' && selectedId.value === PROTAGONIST_ID
+  nextTick(scrollToSelected)
+})
 
 const sheetEl = ref<HTMLElement | null>(null)
 function onKeydown(e: KeyboardEvent) {
@@ -84,6 +136,35 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
         </header>
 
         <div ref="listEl" class="list">
+          <div v-if="kind === 'adventurer' && protagonistEditing" class="protagonist-selectors">
+            <label>
+              <span>武器</span>
+              <SelectChip
+                :value="adventurerWeapon"
+                :options="weaponOptions"
+                label="主角冒險者武器"
+                @change="setAdventurerWeapon"
+              />
+            </label>
+            <label>
+              <span>屬性</span>
+              <SelectChip
+                :value="adventurerElement"
+                :options="elementOptions"
+                label="主角冒險者屬性"
+                @change="setAdventurerElement"
+              />
+            </label>
+            <label>
+              <span>類型</span>
+              <SelectChip
+                :value="adventurerType"
+                :options="typeOptions"
+                label="主角冒險者類型"
+                @change="setAdventurerType"
+              />
+            </label>
+          </div>
           <div class="grid">
             <button
               v-for="c in items"
@@ -96,7 +177,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
             >
               <CrewImage :src="c.image" :name="c.name" :width="56" />
               <span class="item-name">{{ c.name }}</span>
-              <span v-for="line in crewMeta(c)" :key="line" class="item-meta">{{ line }}</span>
+              <span v-for="line in itemMeta(c)" :key="line" class="item-meta">{{ line }}</span>
             </button>
           </div>
         </div>
@@ -255,5 +336,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 /* 武器・屬性、類型兩行靠在一起，不吃 .item 的間距 */
 .item-meta + .item-meta {
   margin-top: -4px;
+}
+.protagonist-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+.protagonist-selectors label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
 }
 </style>

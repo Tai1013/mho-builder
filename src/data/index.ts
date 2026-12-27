@@ -8,7 +8,9 @@ import monstersJson from './monsters.json'
 import gamekeeMonstersJson from './monsters-gamekee.json'
 import metaJson from './meta.json'
 import adventurersJson from './adventurers.json'
+import gamekeeAdventurersJson from './adventurers-gamekee.json'
 import buddiesJson from './buddies.json'
+import gamekeeBuddiesJson from './buddies-gamekee.json'
 import type { Adventurer, ArmorPiece, ArmorSeries, Buddy, Monster, PartId, SetSkill, Skill, Stage } from '../types'
 
 export const PARTS: { id: PartId; label: string }[] = [
@@ -155,10 +157,48 @@ export const monsters = [
 export const monsterMap = new Map(monsters.map((m) => [m.id, m]))
 
 /** 冒險者、隨從（順序：主角冒險者 → SSR → SR → R） */
-export const adventurers = adventurersJson as unknown as Adventurer[]
+export const PROTAGONIST_ID = 'fated-adventurer'
+export const PROTAGONIST_WEAPONS = ['全武器', '大劍', '太刀', '雙劍', '長槍', '大錘', '充能斧', '重弩槍', '弓'] as const
+export const ADVENTURER_ELEMENTS = ['全屬性', '火', '水', '雷', '冰', '龍'] as const
+export const ADVENTURER_TYPES = ['全類型', '進擊', '控場', '輔助'] as const
+
+const baseAdventurers = adventurersJson as unknown as Adventurer[]
+const gamekeeAdventurers = gamekeeAdventurersJson as unknown as Adventurer[]
+const adventurerUpdates = new Map(gamekeeAdventurers.map((adventurer) => [adventurer.id, adventurer]))
+const baseAdventurerIds = new Set(baseAdventurers.map((adventurer) => adventurer.id))
+export const adventurers = [
+  ...baseAdventurers.map((adventurer) => ({ ...adventurer, ...adventurerUpdates.get(adventurer.id) })),
+  ...gamekeeAdventurers.filter((adventurer) => !baseAdventurerIds.has(adventurer.id)),
+]
 export const adventurerMap = new Map(adventurers.map((a) => [a.id, a]))
-export const buddies = buddiesJson as unknown as Buddy[]
+const baseBuddies = buddiesJson as unknown as Buddy[]
+const gamekeeBuddies = gamekeeBuddiesJson as unknown as Buddy[]
+const buddyUpdates = new Map(gamekeeBuddies.map((buddy) => [buddy.id, buddy]))
+const baseBuddyIds = new Set(baseBuddies.map((buddy) => buddy.id))
+export const buddies = [
+  ...baseBuddies.map((buddy) => ({ ...buddy, ...buddyUpdates.get(buddy.id) })),
+  ...gamekeeBuddies.filter((buddy) => !baseBuddyIds.has(buddy.id)),
+].sort((a, b) => {
+  const rarityRank = { SSR: 0, SR: 1, R: 2 }
+  return (rarityRank[a.rarity ?? 'R'] - rarityRank[b.rarity ?? 'R'])
+})
 export const buddyMap = new Map(buddies.map((b) => [b.id, b]))
+
+/** GameWith 明確標示的冒險者代表隨從；未列出的角色不自動變更目前隨從。 */
+export const ADVENTURER_BUDDY_IDS = {
+  pyro: 'daisho',
+  freya: 'aryo',
+  midori: 'kojiro',
+  keres: 'devu',
+  arkaya: 'nailu',
+  rhodes: 'ro',
+  yumia: 'thornwind',
+  haze: 'pheasant',
+  pepper: 'hoppy',
+  luka: 'pipa',
+  stylia: 'elwin',
+  'ouyang-varen': 'fortie',
+} as const satisfies Record<string, string>
 
 export type CrewKind = 'adventurer' | 'buddy'
 export const CREW_LABEL: Record<CrewKind, string> = { adventurer: '冒險者', buddy: '隨從' }

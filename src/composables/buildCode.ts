@@ -1,4 +1,15 @@
-import { PART_IDS, adventurerMap, buddyMap, fitsTarget, pieceMap, stageFor } from '../data'
+import {
+  ADVENTURER_ELEMENTS,
+  ADVENTURER_TYPES,
+  PART_IDS,
+  PROTAGONIST_ID,
+  PROTAGONIST_WEAPONS,
+  adventurerMap,
+  buddyMap,
+  fitsTarget,
+  pieceMap,
+  stageFor,
+} from '../data'
 import type { PartId } from '../types'
 
 /**
@@ -18,6 +29,20 @@ export type BuildSlots = Record<PartId, SlotState>
 export interface BuildCrew {
   adventurer: string | null
   buddy: string | null
+  adventurerWeapon?: string | null
+  adventurerType?: string | null
+  adventurerElement?: string | null
+}
+
+const LEGACY_PROTAGONIST_WEAPONS: Record<string, string> = {
+  'fated-adventurer-great-sword': '大劍',
+  'fated-adventurer-long-sword': '太刀',
+  'fated-adventurer-dual-blades': '雙劍',
+  'fated-adventurer-lance': '長槍',
+  'fated-adventurer-hammer': '大錘',
+  'fated-adventurer-charge-blade': '充能斧',
+  'fated-adventurer-heavy-bowgun': '重弩槍',
+  'fated-adventurer-bow': '弓',
 }
 
 export function emptySlots(): BuildSlots {
@@ -27,7 +52,17 @@ export function emptySlots(): BuildSlots {
 export function encodeBuild(slots: BuildSlots, targetRarity: number | 'max', crew?: Partial<BuildCrew>): string {
   const params = new URLSearchParams()
   if (targetRarity !== 'max') params.set('r', String(targetRarity))
-  if (crew?.adventurer && adventurerMap.has(crew.adventurer)) params.set('a', crew.adventurer)
+  if (crew?.adventurer && adventurerMap.has(crew.adventurer)) {
+    params.set('a', crew.adventurer)
+    if (crew.adventurer === PROTAGONIST_ID) {
+      const weapon = crew.adventurerWeapon ?? '全武器'
+      const type = crew.adventurerType ?? '全類型'
+      const element = crew.adventurerElement ?? '全屬性'
+      params.set('aw', PROTAGONIST_WEAPONS.includes(weapon as (typeof PROTAGONIST_WEAPONS)[number]) ? weapon : '全武器')
+      params.set('at', ADVENTURER_TYPES.includes(type as (typeof ADVENTURER_TYPES)[number]) ? type : '全類型')
+      params.set('ae', ADVENTURER_ELEMENTS.includes(element as (typeof ADVENTURER_ELEMENTS)[number]) ? element : '全屬性')
+    }
+  }
   if (crew?.buddy && buddyMap.has(crew.buddy)) params.set('b', crew.buddy)
   for (const part of PART_IDS) {
     const s = slots[part]
@@ -53,20 +88,39 @@ export function decodeBuild(code: string): { slots: BuildSlots; targetRarity: nu
     slots[part].rarity = stageFor(piece, target === 'max' ? wanted : wanted === 'max' ? target : Math.min(wanted, target)).rarity
   }
   // 資料裡沒有的冒險者／隨從（例如打錯）就當作沒選
-  const a = params.get('a')
+  const rawAdventurer = params.get('a')
+  const legacyWeapon = rawAdventurer ? LEGACY_PROTAGONIST_WEAPONS[rawAdventurer] : undefined
+  const normalizedAdventurer = legacyWeapon ? PROTAGONIST_ID : rawAdventurer
+  const validAdventurer = normalizedAdventurer && adventurerMap.has(normalizedAdventurer) ? normalizedAdventurer : null
   const b = params.get('b')
+  const requestedWeapon = params.get('aw') ?? legacyWeapon
+  const requestedType = params.get('at')
+  const requestedElement = params.get('ae')
+  const isProtagonist = validAdventurer === PROTAGONIST_ID
+  const adventurerWeapon = isProtagonist && PROTAGONIST_WEAPONS.includes(requestedWeapon as (typeof PROTAGONIST_WEAPONS)[number])
+    ? requestedWeapon
+    : isProtagonist ? '全武器' : null
+  const adventurerType = isProtagonist && ADVENTURER_TYPES.includes(requestedType as (typeof ADVENTURER_TYPES)[number])
+    ? requestedType
+    : isProtagonist ? '全類型' : null
+  const adventurerElement = isProtagonist && ADVENTURER_ELEMENTS.includes(requestedElement as (typeof ADVENTURER_ELEMENTS)[number])
+    ? requestedElement
+    : isProtagonist ? '全屬性' : null
   return {
     slots,
     targetRarity: target,
-    adventurer: a && adventurerMap.has(a) ? a : null,
+    adventurer: validAdventurer,
     buddy: b && buddyMap.has(b) ? b : null,
+    adventurerWeapon,
+    adventurerType,
+    adventurerElement,
   }
 }
 
 /** 代碼裡有沒有任何配裝資料（部位或目標稀有度） */
 export function hasBuildData(code: string): boolean {
   const params = new URLSearchParams(code)
-  return params.has('r') || params.has('a') || params.has('b') || PART_IDS.some((p) => params.has(p))
+  return params.has('r') || params.has('a') || params.has('b') || params.has('aw') || params.has('at') || params.has('ae') || PART_IDS.some((p) => params.has(p))
 }
 
 /** 舊格式（head=...&r=10）一定有「=」；分享代碼只有英數和 - _ */
