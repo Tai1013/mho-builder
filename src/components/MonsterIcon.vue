@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import type { Monster } from '../types'
 import { publicAssetUrl } from '../utils/publicAssetUrl'
 
-const props = withDefaults(defineProps<{ monster?: Monster; size?: number }>(), { size: 28 })
+const props = withDefaults(defineProps<{ monster?: Monster; size?: number; fallbackText?: string }>(), { size: 28 })
 
 /**
  * 圖示來源依序嘗試：繪影圖示 → 魔物列表的圖示 → 名稱第一個字。
@@ -23,6 +23,10 @@ watch(
   () => (failed.value = 0),
 )
 const current = computed(() => sources.value[failed.value])
+const fallbackInitial = computed(() => {
+  const name = props.monster?.name ?? props.fallbackText ?? ''
+  return name.replace('融光種', '').trim().slice(0, 1) || '—'
+})
 </script>
 
 <template>
@@ -43,7 +47,7 @@ const current = computed(() => sources.value[failed.value])
       referrerpolicy="no-referrer"
       @error="failed++"
     />
-    <span v-else aria-hidden="true">{{ monster ? monster.name.replace('融光種', '')[0] : '—' }}</span>
+    <span v-else aria-hidden="true">{{ fallbackInitial }}</span>
   </span>
 </template>
 

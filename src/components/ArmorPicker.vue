@@ -477,7 +477,7 @@ onBeforeUnmount(() => {
               :title="equippedId === r.piece.id ? '再點一次取消裝備' : undefined"
               @click="choose(r.piece.id)"
             >
-              <MonsterIcon class="row-icon" :monster="r.monster" :size="40" />
+              <MonsterIcon class="row-icon" :monster="r.monster" :fallback-text="r.series?.name ?? r.piece.name" :size="40" />
               <div class="row-body">
                 <div class="row-top">
                   <span class="row-name">{{ r.stage.name }}</span>
@@ -485,7 +485,7 @@ onBeforeUnmount(() => {
                   <span class="badge">R{{ r.stage.rarity }}</span>
                 </div>
                 <div class="row-sub">
-                  <span class="monster">{{ monsterLabel(r.series) }}</span>
+                  <span v-if="r.monster" class="monster">{{ monsterLabel(r.series) }}</span>
                   <span>{{ r.series?.name }}</span>
                   <!-- 只有一個稀有度時（例如 R10–10）只寫 R10 -->
                   <span>R{{ r.piece.rarityMin }}<template v-if="r.piece.rarityMax !== r.piece.rarityMin">–{{ r.piece.rarityMax }}</template></span>

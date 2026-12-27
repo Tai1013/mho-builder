@@ -41,7 +41,7 @@ function onRarity(v: string) {
     <!-- 簡易排版：魔物圖、稀有度、技能（套裝看下方「套裝技能」） -->
     <template v-if="compact">
       <template v-if="piece && stage">
-        <MonsterIcon class="c-icon" :monster="seriesMonster(series)" :size="36" />
+        <MonsterIcon class="c-icon" :monster="seriesMonster(series)" :fallback-text="series?.name ?? piece.name" :size="36" />
         <div class="c-line">
           <SelectChip :value="stage.rarity" :options="rarityOptions" :label="`${label}稀有度`" @change="onRarity" />
           <span v-for="sk in stage.skills" :key="sk.skillId" class="c-skill">
@@ -65,11 +65,11 @@ function onRarity(v: string) {
 
     <template v-if="piece && stage">
       <div class="ident">
-        <MonsterIcon :monster="seriesMonster(series)" :size="36" />
+        <MonsterIcon :monster="seriesMonster(series)" :fallback-text="series?.name ?? piece.name" :size="36" />
         <div class="ident-text">
           <div class="name">{{ stage.name }}</div>
           <div class="meta">
-            <span class="monster">{{ monsterLabel(series) }}</span>
+            <span v-if="seriesMonster(series)" class="monster">{{ monsterLabel(series) }}</span>
           </div>
         </div>
       </div>
