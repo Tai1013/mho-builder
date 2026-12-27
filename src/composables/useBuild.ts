@@ -74,7 +74,8 @@ export function computeEquipped(slots: BuildSlots): EquippedSlot[] {
 export function computeSetStatuses(equipped: EquippedSlot[]): SetStatus[] {
   const counts = new Map<string, number>()
   for (const e of equipped) {
-    if (e.piece.setSkill) counts.set(e.piece.setSkill, (counts.get(e.piece.setSkill) ?? 0) + 1)
+    const setSkillId = seriesMap.get(e.piece.series)?.setSkill
+    if (setSkillId) counts.set(setSkillId, (counts.get(setSkillId) ?? 0) + 1)
   }
   return [...counts.entries()]
     .map(([id, count]) => {

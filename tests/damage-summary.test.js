@@ -74,3 +74,15 @@ test('GameKee S1 防具的優雅技能納入傷害估算', () => {
   assert.equal(result.damage, 7)
   assert.equal(result.radiantDamage, 7)
 })
+
+test('新龍雷狼龍的系列套裝技能可由 setSkill 關聯並發動', async () => {
+  const armor = JSON.parse(await readFile(new URL('../src/data/armor-gamekee.json', import.meta.url), 'utf8'))
+  const setSkills = JSON.parse(await readFile(new URL('../src/data/set-skills.json', import.meta.url), 'utf8'))
+  const zinogre = armor.find((series) => series.id === 'zinogre')
+  assert.ok(zinogre)
+  assert.equal(zinogre.setSkill, 'zinogre-deterrence')
+  const setSkill = setSkills.find((entry) => entry.id === zinogre.setSkill)
+  assert.ok(setSkill)
+  assert.equal(setSkill.requiredPieces, 2)
+  assert.deepEqual(setSkill.series, ['zinogre'])
+})
