@@ -65,8 +65,10 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
         </div>
         <div v-for="e in damageSummary.elements" :key="e.element" class="damage-line">
           <strong v-if="damageSummary.elements.length > 1">{{ e.element }}屬性</strong>
-          <span v-if="e.attack">屬性 <b>+{{ e.attack }}</b></span>
-          <span>傷害 <b>{{ damageText(e.damage, e.radiantDamage) }}</b></span>
+          <span v-if="damageSummary.elements.length === 1 && damageSummary.attack">屬性 <b>+{{ damageSummary.attack }}</b></span>
+          <span v-if="damageSummary.elements.length === 1 && (damageSummary.damage || damageSummary.radiantDamage)">傷害 <b>{{ damageText(damageSummary.damage, damageSummary.radiantDamage) }}</b></span>
+          <span v-if="damageSummary.elements.length > 1 && (e.attack - damageSummary.attack)">屬性攻擊 <b>+{{ e.attack - damageSummary.attack }}</b></span>
+          <span v-if="(e.damage - damageSummary.damage) || (e.radiantDamage - damageSummary.radiantDamage)">屬性傷害 <b>{{ damageText(e.damage - damageSummary.damage, e.radiantDamage - damageSummary.radiantDamage) }}</b></span>
         </div>
         <div v-if="damageSummary.elementalDamage || damageSummary.affinity || damageSummary.followUp" class="damage-line">
           <span v-if="damageSummary.elementalDamage">屬會傷害 <b>+{{ damageSummary.elementalDamage }}%</b></span>
