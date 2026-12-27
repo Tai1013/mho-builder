@@ -75,6 +75,14 @@ const skillAliases = {
   '剛勢': 'immovable-stance',
   '高壓防禦': 'grace-under-pressure',
 }
+const setSkillGrantAliases = {
+  節省術: 'thrifty-meal', 復蘇: 'recovery-booster', 復甦: 'recovery-booster', 威勢: 'deterrence', 防護: 'defense-up',
+  攀爬達人: 'master-climber', 進食術: 'quick-bite', 壓制補給: 'gamekee-2118',
+  活用環境: 'improviser', 完美: 'flawless',
+}
+const setSkillNameAliases = {
+  節省術: '節約術'
+}
 const monsterIdsByName = {
   爆錘龍: 'uragaan',
   蒼火龍: 'azure-rathalos',
@@ -171,6 +179,8 @@ const skillExtras = new Map()
 const armorUpgrades = []
 const unmatchedSeries = []
 const seasonalPieceSkills = []
+const existingSetSkills = JSON.parse(fs.readFileSync(path.join(root, 'src/data/set-skills.json'), 'utf8'))
+const setSkillExtras = new Map(existingSetSkills.map((setSkill) => [setSkill.id, setSkill]))
 
 for (const entry of armorList) {
   const config = seriesConfig[Number(entry.id)]
@@ -299,13 +309,48 @@ for (const entry of armorList) {
   }
 
   if (config) {
+    const setEffectEntries = []
+    for (const progressionStage of progressionStages?.children ?? []) {
+      for (const field of progressionStage.children ?? []) {
+        if (field.key !== 'set_effects') continue
+        for (const effect of field.children ?? []) {
+          const nameNode = detailField(effect, 'name')
+          const piecesNode = detailField(effect, 'pieces')
+          const descriptionNode = detailField(effect, 'description')
+          const sourceName = traditional(String(nameNode?.value ?? '').replace(/\+\d+$/, '').trim())
+          const skillName = setSkillNameAliases[sourceName] ?? sourceName
+          const requiredPieces = Number(piecesNode?.number ?? 2)
+          const bonusEffect = traditional(String(descriptionNode?.value ?? '')
+            .replace(/<Term[^>]*>(.*?)<\/>/g, '$1')
+            .replace(/<[^>]+>/g, ''))
+          if (!sourceName) continue
+          const setId = `${config.id}-${setSkillGrantAliases[sourceName] ?? 'set-effect'}`
+          const setName = `${config.monsterName}之${skillName}`
+          const setSkill = {
+            id: setId,
+            name: setName,
+            requiredPieces,
+            bonusLabel: `${skillName}+1`,
+            bonusEffect,
+            grants: [{
+              skillId: setSkillGrantAliases[sourceName] ?? null,
+              skillName,
+              level: 1,
+            }],
+            series: [config.id],
+          }
+          setEffectEntries.push(setId)
+          setSkillExtras.set(setId, setSkill)
+        }
+      }
+    }
     const seriesName = config.seriesName ?? traditional(entry.name)
     seriesOut.push({
       id: config.id,
       name: seriesName,
       monster: { id: config.monsterId, name: config.monsterName },
       materialMonsters: [],
-      setSkill: null,
+      setSkill: setEffectEntries[0] ?? null,
       rarityMin: 14,
       rarityMax: 17,
       pieces,
@@ -496,6 +541,7 @@ if (!skillsOnly) {
   fs.writeFileSync(path.join(outputDir, 'monsters-gamekee.json'), JSON.stringify(gamekeeMonsters))
   fs.writeFileSync(path.join(outputDir, 'adventurers-gamekee.json'), JSON.stringify(adventurerUpdates))
   fs.writeFileSync(path.join(outputDir, 'buddies-gamekee.json'), JSON.stringify(buddyUpdates))
+  fs.writeFileSync(path.join(outputDir, 'set-skills.json'), JSON.stringify([...setSkillExtras.values()]))
 }
 console.log(`Generated ${seriesOut.length} new series, ${armorUpgrades.length} rarity upgrades, ${seriesOut.reduce((count, series) => count + Object.keys(series.pieces).length, 0)} new pieces, ${skillExtras.size} added skills${skillsOnly ? '' : `, ${gamekeeMonsters.length} monster icons, ${adventurerUpdates.length} adventurers, ${buddyUpdates.length} buddies`} in ${outputDir}${apply ? ' (applied)' : ' (preview)'}`)
 if (unmatchedSeries.length) console.log('Unmatched series:', unmatchedSeries.join('、'))
