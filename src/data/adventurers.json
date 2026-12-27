@@ -120,6 +120,22 @@
     "type": "進擊"
   },
   {
+    "id": "yumia",
+    "name": "尤米婭",
+    "image": "https://img.gamewith.jp/img/dc2d0371891be17c0a9338d6711cac9f.png",
+    "weapon": "充能斧",
+    "element": "龍",
+    "type": "進擊"
+  },
+  {
+    "id": "vitrana",
+    "name": "薇特拉娜",
+    "image": "https://img.gamewith.jp/img/6bead6918d4414ae2b98952cace66282.jpg",
+    "weapon": "長槍",
+    "element": "冰",
+    "type": "進擊"
+  },
+  {
     "id": "pepper",
     "name": "佩佩",
     "image": "https://img.gamewith.jp/img/0587e356a64cd6c2c6cf3177ce92b2db.png",

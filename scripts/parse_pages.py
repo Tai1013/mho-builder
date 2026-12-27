@@ -37,8 +37,24 @@ def rows(tbl):
 
 def raw_rows(fname, key):
     s = rsc(os.path.join(RAW, fname))
-    i = s.find(key); j = s.rfind('[{', 0, i)
-    return json.JSONDecoder().raw_decode(s, j)[0]
+    decoder = json.JSONDecoder()
+    field = key.strip('"')
+    start = 0
+    while True:
+        i = s.find(key, start)
+        if i < 0: break
+        j = s.rfind('[{', 0, i)
+        if j >= 0:
+            try:
+                candidate, _ = decoder.raw_decode(s, j)
+                if (isinstance(candidate, list) and candidate and
+                    all(isinstance(row, dict) and field in row for row in candidate) and
+                    (field != 'slug' or all('order' in row for row in candidate))):
+                    return candidate
+            except json.JSONDecodeError:
+                pass
+        start = i + len(key)
+    raise ValueError('Could not find rows with %s in %s' % (key, fname))
 
 PART_SLUG = {'頭': 'head', '胴': 'chest', '腕': 'arms', '腰': 'waist', '腳': 'legs'}
 PART_LABEL = {'head': '頭部', 'chest': '胸部', 'arms': '腕部', 'waist': '腰部', 'legs': '腿部'}
@@ -97,7 +113,7 @@ set_skills = []
 for slug in set_slugs:
     h = load('skills__set__%s.html' % slug)
     name = clean(re.search(r'<h1[^>]*>(.*?)</h1>', h, flags=re.S).group(1))
-    sub = clean(re.search(r'</h1><p[^>]*>(.*?)</p>', h, flags=re.S).group(1))
+    sub = clean(re.search(r'</h1>.*?<p[^>]*>(.*?)</p>', h, flags=re.S).group(1))
     pieces = int(re.search(r'(\d+)\s*件', sub).group(1))
     blk = re.search(r'</header><div class="space-y-1 text-sm">(.*?)</div>', h, flags=re.S).group(1)
     ps = re.findall(r'<p[^>]*>(.*?)</p>', blk, flags=re.S)

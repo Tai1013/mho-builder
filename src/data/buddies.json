@@ -24,6 +24,12 @@
     "type": "進擊"
   },
   {
+    "id": "thornwind",
+    "name": "Thornwind",
+    "image": "https://img.gamewith.jp/img/c8753564ffa8153deaed05f9593037a6.png",
+    "type": "進擊"
+  },
+  {
     "id": "hoppy",
     "name": "跳跳",
     "image": "https://img.gamewith.jp/img/fa274c306c98109aa0f9b0d0add82f44.png",
@@ -50,7 +56,7 @@
   {
     "id": "pheasant",
     "name": "雉子",
-    "image": "https://img.gamewith.jp/img/6ead107c95a50cb5d6058c20adad1d33.png",
+    "image": "https://img.gamewith.jp/img/66886ac4d271c3c1f7fcf4729b587724.png",
     "type": "輔助"
   },
   {

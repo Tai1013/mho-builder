@@ -92,9 +92,14 @@ export function stagesWithin(piece: ArmorPiece, target: number | 'max'): Stage[]
   return target === 'max' ? known : known.filter((st) => st.rarity <= target)
 }
 
-export const RARITIES = Array.from(
+const availableRarities = Array.from(
   new Set(seriesList.flatMap((s) => Object.values(s.pieces).flatMap((p) => selectableStages(p!).map((st) => st.rarity)))),
 ).sort((a, b) => a - b)
+/** 目標上限依遊戲目前 R17 設定顯示；若資料來源尚未列出高階防具，仍只會取已有的最高階。 */
+export const RARITIES = Array.from(
+  { length: Math.max(17, availableRarities[availableRarities.length - 1] ?? 0) },
+  (_, i) => i + 1,
+)
 
 /**
  * 取得某稀有度的技能；沒有剛好的稀有度時取「不超過目標的最高稀有度」，再不行就取最低階。
