@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Monster } from '../types'
+import { publicAssetUrl } from '../utils/publicAssetUrl'
 
 const props = withDefaults(defineProps<{ monster?: Monster; size?: number }>(), { size: 28 })
 
@@ -12,8 +13,8 @@ const sources = computed(() => {
   const m = props.monster
   if (!m) return []
   return [
-    ...(m.visage ? [{ src: m.visage, visage: true }] : []),
-    { src: m.image, visage: false },
+    ...(m.visage ? [{ src: publicAssetUrl(m.visage), visage: true }] : []),
+    { src: publicAssetUrl(m.image), visage: false },
   ]
 })
 const failed = ref(0)

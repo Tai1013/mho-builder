@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { publicAssetUrl } from '../utils/publicAssetUrl'
 
 /** 冒險者／隨從的頭像（來源圖是 180×215 的直式卡片）；載不到圖時顯示名稱第一個字 */
 const props = withDefaults(defineProps<{ src?: string; name?: string; width?: number }>(), { width: 36 })
 const failed = ref(false)
+const imageSrc = computed(() => publicAssetUrl(props.src))
 watch(
   () => props.src,
   () => (failed.value = false),
@@ -13,8 +15,8 @@ watch(
 <template>
   <span class="cimg" :style="{ width: `${width}px`, height: `${Math.round((width * 215) / 180)}px` }">
     <img
-      v-if="src && !failed"
-      :src="src"
+      v-if="imageSrc && !failed"
+      :src="imageSrc"
       :alt="name ?? ''"
       loading="lazy"
       decoding="async"
