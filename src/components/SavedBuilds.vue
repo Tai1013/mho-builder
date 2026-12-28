@@ -11,6 +11,7 @@ import { publicAssetUrl } from '../utils/publicAssetUrl'
 import { useSavedBuilds, type SavedBuild } from '../stores/savedBuilds'
 import MonsterIcon from './MonsterIcon.vue'
 import OverCapIcon from './OverCapIcon.vue'
+import SeasonBadge from './SeasonBadge.vue'
 import CompactInput from './CompactInput.vue'
 import CrewImage from './CrewImage.vue'
 
@@ -350,7 +351,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                 <div class="d-title">技能合計</div>
                 <ul v-if="r.skills.length" class="d-list">
                   <li v-for="s in r.skills" :key="s.key">
-                    <span class="d-name">{{ s.name }}</span>
+                    <span class="d-name">
+                      {{ s.name }}
+                      <span v-for="season in s.seasons ?? []" :key="season" class="season">
+                        <SeasonBadge :season="season" />
+                        <b v-if="(s.normalLevel ?? 0) > 0">+{{ s.seasonLevel }}</b>
+                      </span>
+                    </span>
                     <span class="pips" :aria-label="`Lv${s.raw} / ${s.maxLevel ?? '?'}`">
                       <i v-for="n in s.maxLevel ?? s.level" :key="n" :class="{ f: n <= s.level }" />
                       <OverCapIcon v-if="s.raw > s.level" :extra="s.raw - s.level" />
@@ -763,6 +770,18 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   font-size: 12px;
   font-weight: 600;
   color: var(--good);
+}
+.season {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  /* 標示比文字高，不要把這一行撐高 */
+  margin-block: -2px;
+  vertical-align: middle;
+}
+.season b {
+  color: var(--accent);
+  font-size: 12px;
 }
 .d-count {
   font-size: 12px;
