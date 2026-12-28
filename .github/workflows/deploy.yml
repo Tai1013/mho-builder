@@ -46,6 +46,8 @@ jobs:
             src/data/adventurers.json
             src/data/buddies.json
             src/data/visages.json
+            src/data/adventurer-passives.json
+            src/data/adventurer-guides.json
             scripts/manual_data.json
           )
 

@@ -1,0 +1,112 @@
+{
+  "fated-adventurer": {
+    "sets": [],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "進擊型：追擊，造成大量傷害"},
+      {"trigger": "主控應對成功時", "effect": "控場型：魔物部位破壞效率 +35%（10 秒），並使其膽怯"},
+      {"trigger": "主控爆發技命中時", "effect": "輔助型：同屬性隊友獲得奧義能量，全隊回復體力"}
+    ]
+  },
+  "pyro": {
+    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
+    ]
+  },
+  "luxheart": {
+    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "teamSkills": [
+      {"trigger": "主控應對成功時", "effect": "魔物下次暈眩 +2 秒，部位破壞效率超高（切斷）"}
+    ]
+  },
+  "freya": {
+    "sets": ["ink-of-flames", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "主控應對成功時", "effect": "魔物受到的全屬性傷害 +15%（15 秒），並壓制魔物（不會觸發進擊型的隊友技能）"}
+    ]
+  },
+  "midori": {
+    "sets": ["ink-of-flames", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
+    ]
+  },
+  "ryunosuke": {
+    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "teamSkills": [
+      {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +4，控場型再 +8；全隊回復並解除異常狀態"}
+    ]
+  },
+  "keres": {
+    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "主控應對成功時", "effect": "魔物受到的龍屬性部位破壞效率 +35%（15 秒），並壓制魔物（不會觸發進擊型的隊友技能）"}
+    ]
+  },
+  "raya": {
+    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "teamSkills": [
+      {"trigger": "主控應對成功時", "effect": "魔物下次受陷阱控制 +1 秒，並壓制魔物（不會觸發進擊型的隊友技能）"}
+    ]
+  },
+  "haze": {
+    "sets": [],
+    "teamSkills": [
+      {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +7，主控再 +11；全隊會心率 +15%（15 秒）"}
+    ]
+  },
+  "rhodes": {
+    "sets": ["storm-sovereign", "ink-of-frost", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量打擊傷害"}
+    ]
+  },
+  "ouyang-varen": {
+    "sets": ["ink-of-water"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
+    ]
+  },
+  "arkaya": {
+    "sets": ["ink-of-protection", "ink-of-guidance"],
+    "teamSkills": [
+      {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +7，進擊型再 +11；附帶護盾"}
+    ]
+  },
+  "pepper": {
+    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "teamSkills": [
+      {"trigger": "主控應對成功時", "effect": "魔物受到的騰空傷害 +20%（15 秒），部位破壞效率超高（彈藥）"}
+    ]
+  },
+  "madelyn": {
+    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "teamSkills": [
+      {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +4，進擊型再 +8；全隊水屬性傷害 +25%（15 秒）"}
+    ]
+  },
+  "luka": {
+    "sets": ["ink-of-thunder", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量彈藥傷害"}
+    ]
+  },
+  "stylia": {
+    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "teamSkills": [
+      {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +11；全隊屬性會心傷害 +30%（15 秒）"}
+    ]
+  },
+  "vitrana": {
+    "sets": ["storm-sovereign"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
+    ]
+  },
+  "yumia": {
+    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "teamSkills": [
+      {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
+    ]
+  }
+}

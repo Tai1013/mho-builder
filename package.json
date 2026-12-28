@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "node --test",
     "data:gamekee": "node scripts/import_gamekee_armor.mjs --apply",
-    "data:visages": "node scripts/import_gamekee_visages.mjs --apply"
+    "data:visages": "node scripts/import_gamekee_visages.mjs --apply",
+    "data:passives": "node scripts/import_gamekee_passives.mjs --apply"
   },
   "dependencies": {
     "pinia": "^4.1.0",

@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { DATA_SOURCES, DATA_UPDATED_AT, RARITIES } from './data'
 import { VISAGE_SOURCES } from './data/visages'
+import { ADVENTURER_SOURCES } from './data/adventurerPassives'
 import { useBuild } from './composables/useBuild'
 import { useUiPrefs } from './stores/uiPrefs'
 import { useSavedBuilds } from './stores/savedBuilds'
@@ -12,8 +13,13 @@ import SelectChip from './components/SelectChip.vue'
 import SavedBuilds from './components/SavedBuilds.vue'
 
 const route = useRoute()
-const onVisages = computed(() => route.name === 'visages')
-const sources = computed(() => (onVisages.value ? VISAGE_SOURCES : DATA_SOURCES))
+/** 圖鑑裡的各頁，標題列用來切換 */
+const CODEX = [
+  { name: 'adventurers', label: '角色', sources: ADVENTURER_SOURCES },
+  { name: 'visages', label: '繪影', sources: VISAGE_SOURCES },
+]
+const codex = computed(() => CODEX.find((page) => page.name === route.name))
+const sources = computed(() => codex.value?.sources ?? DATA_SOURCES)
 const { targetRarity, setTargetRarity } = useBuild()
 const uiPrefs = useUiPrefs()
 const { theme } = storeToRefs(uiPrefs)
@@ -73,14 +79,17 @@ onBeforeUnmount(() => {
   </Transition>
 
   <header class="topbar">
-    <h1>{{ onVisages ? 'MHO 繪影圖鑑' : 'MHO 自由配裝' }}</h1>
+    <h1>{{ codex ? 'MHO 圖鑑' : 'MHO 自由配裝' }}</h1>
     <div class="controls">
-      <span v-if="!onVisages" class="target">
+      <nav v-if="codex" class="codex" aria-label="圖鑑">
+        <RouterLink v-for="page in CODEX" :key="page.name" :to="{ name: page.name }" replace>{{ page.label }}</RouterLink>
+      </nav>
+      <span v-else class="target">
         <span class="label-text" aria-hidden="true">稀有度</span>
         <SelectChip class="target-chip" :value="targetRarity" :options="targetOptions" label="目標稀有度" @change="onTarget" />
       </span>
-      <RouterLink class="ghost" :to="{ name: onVisages ? 'build' : 'visages' }">{{ onVisages ? '配裝' : '繪影' }}</RouterLink>
-      <button v-if="!onVisages" type="button" class="ghost list-btn" @click="listOpen = true">
+      <RouterLink class="ghost" :to="{ name: codex ? 'build' : CODEX[0].name }">{{ codex ? '配裝' : '圖鑑' }}</RouterLink>
+      <button v-if="!codex" type="button" class="ghost list-btn" @click="listOpen = true">
         紀錄<span v-if="builds.length" class="list-count">{{ builds.length }}</span>
       </button>
       <!-- 主題：點一下在 自動 → 淺色 → 深色 之間輪流切換 -->
@@ -118,7 +127,7 @@ onBeforeUnmount(() => {
       >《魔物獵人：旅人》
     </p>
     <p>資料更新：{{ DATA_UPDATED_AT }}</p>
-    <p v-if="!onVisages">目前配裝會自動存在這台裝置，也會記錄在網址，可直接複製分享。</p>
+    <p v-if="!codex">目前配裝會自動存在這台裝置，也會記錄在網址，可直接複製分享。</p>
     <p class="notice">本站為非官方的配裝工具，僅供個人配裝使用，不放廣告、不做任何營利。</p>
   </footer>
 
@@ -196,6 +205,27 @@ h1 {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
+}
+.codex {
+  display: flex;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--chip);
+}
+.codex a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: inherit;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.codex a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .list-btn {
   gap: 5px;

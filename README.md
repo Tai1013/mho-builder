@@ -29,6 +29,8 @@ npm run dev
 | `set-skills.json` | 40 個套裝技能，含發動件數與加成的技能 |
 | `monsters.json` | 57 隻魔物，含圖示網址、大小、種族、棲息地、屬性／異常弱點、肉質 |
 | `visages.json` | 109 件金色繪影、14 組繪影套裝，以及主／副屬性數值 |
+| `adventurer-passives.json` | 18 位角色的核心被動、核心屬性，以及建議的繪影詞條 |
+| `adventurer-guides.json` | 18 位角色推薦的繪影套裝與隊友技能（人工整理） |
 | `meta.json` | 部位 id 與中文名稱 |
 
 ### `armor.json`
@@ -109,6 +111,26 @@ npm run dev
 ```
 
 配裝頁的魔物篩選規則：系列有 `monster` 就用它，沒有的話用 `materialMonsters`（所以巨蜂／燕尾蝶／獨角仙套裝都歸在「巨蜂」底下），兩者都沒有的歸在「無魔物素材」。
+
+### `adventurer-passives.json`
+
+角色圖鑑（`/adventurers`）使用，來源是 GameKee 各角色頁的「銘刻養成」，文字對照 GameWith.ai。`ranks` 是Ⅰ～Ⅳ階，`target` 是吃到上限需要的數值（上限 ÷ 每 1% 的效果，匯入時算好）；`extra`（第Ⅳ階追加）和 `core`（核心屬性）是滿階數值。`tag` 由核心被動看哪種數值決定（屬性傷害 → 屬性、會心率 → 會心、蓄能效率 → 奧義）。每位都有的「當○○啟動○屬性專精時」不存，由頁面統一說明。角色名稱、武器、屬性、圖示取自冒險者資料。
+
+```jsonc
+{ "id": "pyro", "tag": "屬性", "stat": "龍屬性傷害",
+  "ranks": [ { "target": 45, "passive": "每擁有1%龍屬性傷害提升，…至多提升9%。" } ],
+  "extra": "龍屬性攻擊力超過1000點後，…", "core": "龍屬性傷害+22.5%" }
+```
+
+### `adventurer-guides.json`
+
+角色圖鑑的推薦，人工整理：
+
+- `sets`：S0 套裝取自 [GameWith.ai 冒險者頁](https://gamewith.ai/monster-hunter-outlanders/zh-hant/adventurers)的第一組配裝；S1 套裝還沒有攻略建議，只在 2 件效果符合角色屬性時加入。沒有推薦是空陣列，畫面不顯示。
+- `teamSkills`：隊友技能（不當主控時自動觸發）的觸發條件和效果，數值以 GameWith.ai 為準。尤米婭、薇特拉娜、主角在 GameWith.ai 沒有，取自 GameKee 角色頁的「队友技」；主角依類型有三種，奧義能量的點數兩站不一致，所以不寫。
+- 效果標明「限S0賽季生效」的套裝不放。
+
+隨從用 `src/data/index.ts` 的 `ADVENTURER_BUDDY_IDS`。
 
 ### `visages.json`
 

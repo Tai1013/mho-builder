@@ -101,6 +101,29 @@ export interface Adventurer {
   type: string
 }
 
+/** 角色圖鑑的推薦繪影與隊友技能（人工整理） */
+export interface AdventurerGuide {
+  /** 推薦的繪影套裝 id，建議的在前；沒有推薦是空陣列 */
+  sets: string[]
+  /** 當隊友（非主控）時自動觸發的技能；主角依類型有三種 */
+  teamSkills: { trigger: string; effect: string }[]
+}
+
+/** 銘刻養成的核心被動 */
+export interface AdventurerPassive {
+  id: string
+  /** 核心被動看哪種數值，選繪影時建議走同一種詞條 */
+  tag: VisageTag
+  /** 核心被動看的數值，例如 龍屬性傷害 */
+  stat: string
+  /** Ⅰ～Ⅳ 階；target 是效果吃到上限需要的數值（%） */
+  ranks: { target: number; passive: string }[]
+  /** 第Ⅳ階追加的效果 */
+  extra: string
+  /** 核心屬性（滿階），例如 龍屬性傷害+22.5% */
+  core: string
+}
+
 /** 隨從（配裝頁最上面右邊那格；只記錄選了誰，不影響技能） */
 export interface Buddy {
   id: string

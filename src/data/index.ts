@@ -218,6 +218,13 @@ export const ADVENTURER_BUDDY_IDS = {
   luka: 'pipa',
   stylia: 'elwin',
   'ouyang-varen': 'fortie',
+  // SR：依 GameWith 隨從頁的「○○的搭檔」成就
+  luxheart: 'falee-hendsom',
+  ryunosuke: 'blademaster',
+  raya: 'barim',
+  madelyn: 'ravinge',
+  // 未實裝，GameWith 尚無隨從頁面，由使用者提供
+  vitrana: 'esco',
 } as const satisfies Record<string, string>
 
 export type CrewKind = 'adventurer' | 'buddy'

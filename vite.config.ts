@@ -5,7 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 
 /** 首頁以外的頁面網址（src/router.ts） */
-const PAGES = ['visages']
+const PAGES = ['visages', 'adventurers']
 
 /**
  * GitHub Pages 只會回傳實際存在的檔案：每一頁各放一份 index.html，直接開啟或重新整理該網址才不會 404。
