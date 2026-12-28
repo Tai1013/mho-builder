@@ -23,7 +23,7 @@ function toCard(passive: AdventurerPassive) {
   return {
     ...passive,
     ...adventurerMap.get(passive.id)!,
-    sets: (guide?.sets ?? []).map((id) => ({ set: visageSetMap.get(id)!, season: setSeason(id) })),
+    sets: (guide?.sets ?? []).map(({ id, why }) => ({ set: visageSetMap.get(id)!, season: setSeason(id), why })),
     teamSkills: guide?.teamSkills ?? [],
     buddy,
   }

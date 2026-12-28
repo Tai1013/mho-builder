@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { passiveGroups } from '../data/adventurerPassives'
 import { publicAssetUrl } from '../utils/publicAssetUrl'
+import InfoDialog from '../components/InfoDialog.vue'
 import SeasonBadge from '../components/SeasonBadge.vue'
 import SelectChip from '../components/SelectChip.vue'
 import VisageSetDetail from '../components/VisageSetDetail.vue'
@@ -13,6 +14,8 @@ const TAGS = ['全部', ...passiveGroups.map((g) => g.tag)]
 
 /** 點套裝：開說明視窗 */
 const detailSet = ref<VisageSet | null>(null)
+/** 點「?」：開推薦理由視窗 */
+const adviceOf = ref<(typeof passiveGroups)[number]['adventurers'][number] | null>(null)
 
 /** 核心被動的階數（從 0 開始），預設最高 */
 const MAX_RANK = 3
@@ -35,7 +38,7 @@ const groups = computed(() =>
       </div>
       <SelectChip class="rank" :value="rank" :options="rankOptions" label="核心被動階數" @change="rank = Number($event)" />
     </div>
-    <p class="hint">數值都是面板總數值，要用該角色專精屬性的武器才有效。點繪影可看套裝效果；「隊友技能」是不當主控時自動觸發的，可以看誰跟誰搭。</p>
+    <p class="hint">數值都是面板總數值，要用該角色專精屬性的武器才有效。點繪影可看套裝效果，點「?」看推薦理由；「隊友技能」是不當主控時自動觸發的，可以看誰跟誰搭。</p>
 
     <section v-for="g in groups" :key="g.tag" :aria-label="`建議${g.tag}`">
       <h2>建議走{{ g.tag }}<span class="count">{{ g.adventurers.length }} 位</span></h2>
@@ -51,24 +54,21 @@ const groups = computed(() =>
                 <span class="tag">{{ a.type }}</span>
               </div>
             </div>
+            <div v-if="a.buddy" class="buddy" role="group" :aria-label="`隨從：${a.buddy.name}`">
+              <img :src="publicAssetUrl(a.buddy.image)" alt="" width="30" height="30" loading="lazy" decoding="async" />
+              <span>{{ a.buddy.name }}</span>
+            </div>
           </div>
           <p class="target">{{ a.tag === '屬性' ? '屬性專精' : a.stat }} <b>{{ a.target }}%</b> 上限</p>
-          <dl v-if="a.sets.length || a.buddy" class="picks">
-            <template v-if="a.sets.length">
-              <dt>繪影</dt>
-              <dd class="sets">
-                <button v-for="s in a.sets" :key="s.set.id" type="button" class="pick" aria-haspopup="dialog" @click="detailSet = s.set">
-                  <img :src="publicAssetUrl(s.set.image)" alt="" width="18" height="18" loading="lazy" />{{ s.set.name }}
-                  <SeasonBadge v-if="s.season !== 'S0'" :season="s.season" />
-                </button>
-              </dd>
-            </template>
-            <template v-if="a.buddy">
-              <dt>隨從</dt>
-              <dd>
-                <span class="pick"><img :src="publicAssetUrl(a.buddy.image)" alt="" width="24" height="24" loading="lazy" />{{ a.buddy.name }}</span>
-              </dd>
-            </template>
+          <dl v-if="a.sets.length" class="picks">
+            <dt>繪影</dt>
+            <dd class="sets">
+              <button v-for="s in a.sets" :key="s.set.id" type="button" class="pick" aria-haspopup="dialog" @click="detailSet = s.set">
+                <img :src="publicAssetUrl(s.set.image)" alt="" width="18" height="18" loading="lazy" />{{ s.set.name }}
+                <SeasonBadge v-if="s.season !== 'S0'" :season="s.season" />
+              </button>
+              <button type="button" class="why" :aria-label="`為什麼推薦${a.name}這些繪影`" aria-haspopup="dialog" @click="adviceOf = a">?</button>
+            </dd>
           </dl>
           <div v-if="a.teamSkills.length" class="team">
             <h4>隊友技能</h4>
@@ -86,6 +86,15 @@ const groups = computed(() =>
   </main>
 
   <VisageSetDetail v-if="detailSet" :set="detailSet" @close="detailSet = null" />
+  <InfoDialog v-if="adviceOf" :title="`${adviceOf.name}的推薦繪影`" :image="adviceOf.image" @close="adviceOf = null">
+    <ul class="advice">
+      <li v-for="s in adviceOf.sets" :key="s.set.id">
+        <b><img :src="publicAssetUrl(s.set.image)" alt="" width="20" height="20" />{{ s.set.name }}</b>
+        <p>{{ s.why }}</p>
+      </li>
+    </ul>
+    <p class="advice-note">依套裝效果和角色技能分析，沒有實測傷害。</p>
+  </InfoDialog>
 </template>
 
 <style scoped>
@@ -192,6 +201,19 @@ h2 {
 .title {
   min-width: 0;
 }
+/* 對應的隨從：放右上角，總高和左邊頭像一樣 */
+.buddy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 12px;
+  white-space: nowrap;
+}
 h3 {
   margin: 0 0 3px;
   font-size: 14px;
@@ -262,6 +284,52 @@ button.pick {
   background: var(--chip);
   font-size: 12px;
   cursor: pointer;
+}
+.why {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .why:hover {
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+}
+.advice {
+  margin: 14px 16px 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  list-style: none;
+}
+.advice li {
+  padding: 10px;
+  font-size: 14px;
+}
+.advice li + li {
+  border-top: 1px solid var(--border);
+}
+.advice b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-strong);
+}
+.advice p {
+  margin: 4px 0 0;
+}
+.advice-note {
+  margin: 8px 16px 16px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .team {
   padding-top: 6px;

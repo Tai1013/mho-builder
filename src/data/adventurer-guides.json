@@ -1,6 +1,9 @@
 {
   "fated-adventurer": {
-    "sets": [],
+    "sets": [
+      {"id": "storm-sovereign", "why": "4 件全屬性傷害 +20%，拿哪種屬性的武器都適用。"},
+      {"id": "ink-of-combat", "why": "2 件補會心率 +5%，核心被動吃的就是會心率。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "進擊型：追擊，造成大量傷害"},
       {"trigger": "主控應對成功時", "effect": "控場型：魔物部位破壞效率 +35%（10 秒），並使其膽怯"},
@@ -8,103 +11,157 @@
     ]
   },
   "pyro": {
-    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-dragon", "why": "4 件開奧義後龍屬性傷害 +24%，持續 60 秒。大劍出手慢，也能穩定觸發。"},
+      {"id": "unyielding-destroyer", "why": "2 件補龍屬性傷害 +5%，核心被動吃的就是屬性傷害。也可以改湊 4 件，全屬性傷害 +20%。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
     ]
   },
   "luxheart": {
-    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "sets": [
+      {"id": "ink-of-guidance", "why": "奧義會壓制魔物，觸發 4 件：全隊接著放奧義，傷害最多 +6.6%。"},
+      {"id": "ink-of-thunder", "why": "2 件補雷屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "主控應對成功時", "effect": "魔物下次暈眩 +2 秒，部位破壞效率超高（切斷）"}
     ]
   },
   "freya": {
-    "sets": ["ink-of-flames", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-combat", "why": "奧義會給魔物減益，觸發 4 件：全隊傷害 +6.5%。"},
+      {"id": "ink-of-flames", "why": "2 件補火屬性傷害 +5%，核心被動吃的就是屬性傷害。主控輸出時也可以改湊 4 件，打中弱點後 +24%。"}
+    ],
     "teamSkills": [
       {"trigger": "主控應對成功時", "effect": "魔物受到的全屬性傷害 +15%（15 秒），並壓制魔物（不會觸發進擊型的隊友技能）"}
     ]
   },
   "midori": {
-    "sets": ["ink-of-flames", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-flames", "why": "4 件打中弱點後，火屬性傷害 +24%。"},
+      {"id": "ink-of-combat", "why": "2 件補會心率 +5%，核心被動吃的就是會心率。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
     ]
   },
   "ryunosuke": {
-    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "sets": [
+      {"id": "ink-of-grace", "why": "奧義會給全隊增益，觸發 4 件：全隊傷害 +6.5%。2 件的蓄能效率 +5% 也配合核心被動。"},
+      {"id": "ink-of-protection", "why": "2 件再補蓄能效率 +5%。隊友技能會回復全隊，也可以改湊 4 件：全隊傷害 +6%。"}
+    ],
     "teamSkills": [
       {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +4，控場型再 +8；全隊回復並解除異常狀態"}
     ]
   },
   "keres": {
-    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-combat", "why": "奧義會給魔物減益，觸發 4 件：全隊傷害 +6.5%。2 件的會心率 +5% 也配合核心被動。"},
+      {"id": "unyielding-destroyer", "why": "主控輸出時也可以改湊 4 件，雙劍容易在 3 秒內打中同一部位 5 次，龍屬性傷害 +30%。"},
+      {"id": "ink-of-dragon", "why": "2 件補龍屬性傷害 +5%。"}
+    ],
     "teamSkills": [
       {"trigger": "主控應對成功時", "effect": "魔物受到的龍屬性部位破壞效率 +35%（15 秒），並壓制魔物（不會觸發進擊型的隊友技能）"}
     ]
   },
   "raya": {
-    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "sets": [
+      {"id": "ink-of-guidance", "why": "奧義會壓制魔物，觸發 4 件：全隊接著放奧義，傷害最多 +6.6%。2 件的蓄能效率 +5% 也配合核心被動。"},
+      {"id": "ink-of-combat", "why": "奧義會讓魔物受到的火屬性傷害增加，應該能觸發 4 件：全隊傷害 +6.5%（觸發還沒實測）。"}
+    ],
     "teamSkills": [
       {"trigger": "主控應對成功時", "effect": "魔物下次受陷阱控制 +1 秒，並壓制魔物（不會觸發進擊型的隊友技能）"}
     ]
   },
   "haze": {
-    "sets": [],
+    "sets": [
+      {"id": "ink-of-grace", "why": "隊友技能會給全隊會心率增益，觸發 4 件：全隊傷害 +6.5%。"},
+      {"id": "ink-of-thunder", "why": "2 件補雷屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +7，主控再 +11；全隊會心率 +15%（15 秒）"}
     ]
   },
   "rhodes": {
-    "sets": ["storm-sovereign", "ink-of-frost", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-frost", "why": "4 件打中魔物後冰屬性傷害 +24%，持續 8 秒，一直打就不會斷。"},
+      {"id": "storm-sovereign", "why": "2 件補冰屬性傷害 +5%，核心被動吃的就是屬性傷害。也可以改湊 4 件，全屬性傷害 +20%。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量打擊傷害"}
     ]
   },
   "ouyang-varen": {
-    "sets": ["ink-of-water"],
+    "sets": [
+      {"id": "ink-of-water", "why": "4 件全隊每放一次奧義就會疊加，疊滿水屬性傷害 +24%。"},
+      {"id": "ink-of-combat", "why": "2 件補會心率 +5%。水屬性沒有第二種套裝可以搭，用會心補傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
     ]
   },
   "arkaya": {
-    "sets": ["ink-of-protection", "ink-of-guidance"],
+    "sets": [
+      {"id": "ink-of-grace", "why": "奧義會給全隊會心率增益，觸發 4 件：全隊傷害 +6.5%。"},
+      {"id": "ink-of-protection", "why": "奧義會給全隊護盾，也可以改湊 4 件：護盾效果 +20%，全隊傷害 +6%。"},
+      {"id": "ink-of-dragon", "why": "2 件補龍屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +7，進擊型再 +11；附帶護盾"}
     ]
   },
   "pepper": {
-    "sets": ["ink-of-guidance", "ink-of-grace"],
+    "sets": [
+      {"id": "ink-of-combat", "why": "奧義壓制成功時，魔物受到的水屬性傷害增加，應該能觸發 4 件：全隊傷害 +6.5%（觸發還沒實測）。"},
+      {"id": "ink-of-guidance", "why": "奧義會壓制魔物，也可以改湊 4 件：全隊接著放奧義，傷害最多 +6.6%。"},
+      {"id": "ink-of-water", "why": "2 件補水屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "主控應對成功時", "effect": "魔物受到的騰空傷害 +20%（15 秒），部位破壞效率超高（彈藥）"}
     ]
   },
   "madelyn": {
-    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "sets": [
+      {"id": "ink-of-grace", "why": "奧義會提升全隊傷害，觸發 4 件：全隊傷害再 +6.5%。2 件的蓄能效率 +5% 也配合核心被動。"},
+      {"id": "ink-of-protection", "why": "2 件再補蓄能效率 +5%。奧義會回復全隊，也可以改湊 4 件：回復效果 +20%，全隊傷害 +6%。"}
+    ],
     "teamSkills": [
       {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +4，進擊型再 +8；全隊水屬性傷害 +25%（15 秒）"}
     ]
   },
   "luka": {
-    "sets": ["ink-of-thunder", "ink-of-combat"],
+    "sets": [
+      {"id": "ink-of-thunder", "why": "4 件造成傷害就會疊加，疊滿雷屬性傷害 +25%。弓連射很快就能疊滿。"},
+      {"id": "ink-of-combat", "why": "2 件補會心率 +5%。雷屬性沒有第二種套裝可以搭，用會心補傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量彈藥傷害"}
     ]
   },
   "stylia": {
-    "sets": ["ink-of-grace", "ink-of-guidance"],
+    "sets": [
+      {"id": "ink-of-grace", "why": "奧義會給全隊屬性傷害增益，觸發 4 件：全隊傷害 +6.5%。"},
+      {"id": "ink-of-frost", "why": "2 件補冰屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "主控爆發技命中時", "effect": "全隊奧義能量 +11；全隊屬性會心傷害 +30%（15 秒）"}
     ]
   },
   "vitrana": {
-    "sets": ["storm-sovereign"],
+    "sets": [
+      {"id": "storm-sovereign", "why": "4 件全屬性傷害 +20%。長槍防禦成功後，冰屬性傷害再 +10%。"},
+      {"id": "ink-of-frost", "why": "2 件補冰屬性傷害 +5%。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
     ]
   },
   "yumia": {
-    "sets": ["unyielding-destroyer", "ink-of-dragon", "ink-of-combat"],
+    "sets": [
+      {"id": "unyielding-destroyer", "why": "4 件要打中同一部位 5 次。她的多段攻擊容易在 3 秒內達成，龍屬性傷害 +30%。"},
+      {"id": "ink-of-dragon", "why": "2 件補龍屬性傷害 +5%，核心被動吃的就是屬性傷害。"}
+    ],
     "teamSkills": [
       {"trigger": "壓制魔物時", "effect": "追擊，造成大量切斷傷害"}
     ]

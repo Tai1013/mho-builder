@@ -44,12 +44,15 @@ test('推薦的套裝都對得到、效果沒有過期，2 件效果不會加到
   const sets = new Map((await read('visages.json')).sets.map((s) => [s.id, s]))
   assert.deepEqual(Object.keys(guides).sort(), adventurers.map((a) => a.id).sort())
   for (const { id, element } of adventurers) {
-    for (const setId of guides[id].sets) {
+    const list = guides[id].sets.map((s) => s.id)
+    assert.ok(guides[id].sets.every((s) => s.why), id)
+    assert.ok(list.length >= 2 && new Set(list).size === list.length, id)
+    for (const setId of list) {
       const effects = sets.get(setId)?.effects
       assert.ok(effects, `${id} ${setId}`)
       assert.ok(effects.every((e) => !e.effect.includes('限S0賽季')), `${id} ${setId}`)
       const need = effects[0].effect.match(/^([火水雷冰龍])屬性傷害/)?.[1]
-      assert.ok(!need || need === element, `${id} ${setId}`)
+      assert.ok(!need || element === '全屬性' || need === element, `${id} ${setId}`)
     }
   }
 })

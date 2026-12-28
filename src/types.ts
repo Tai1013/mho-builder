@@ -103,8 +103,8 @@ export interface Adventurer {
 
 /** 角色圖鑑的推薦繪影與隊友技能（人工整理） */
 export interface AdventurerGuide {
-  /** 推薦的繪影套裝 id，建議的在前；沒有推薦是空陣列 */
-  sets: string[]
+  /** 推薦的繪影套裝，建議的在前（依套裝效果和角色技能分析，規則見 README）；why 是推薦理由 */
+  sets: { id: string; why: string }[]
   /** 當隊友（非主控）時自動觸發的技能；主角依類型有三種 */
   teamSkills: { trigger: string; effect: string }[]
 }
