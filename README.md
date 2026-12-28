@@ -112,7 +112,7 @@ npm run dev
 
 ### `visages.json`
 
-繪影圖鑑（`/visages`）使用，來源是 [GameKee 繪影圖鑑](https://www.gamekee.com/mho/database/j32g5b)。圖鑑只顯示自帶詞條的種類，完整數值保留給之後的配裝功能。
+繪影圖鑑（`/visages`）使用，來源是 [GameKee 繪影圖鑑](https://www.gamekee.com/mho/database/j32g5b)。圖鑑只顯示自帶詞條的種類；配裝頁只記錄裝了哪些繪影（5 格、佔用上限 12，第 1 格是核心欄位，套裝件數算兩件；同一張繪影重複裝只算一次），不輸入主／副屬性數值。已發動的套裝效果會計入「技能合計」的最高理想化（換算表在 `src/composables/visageBuild.ts` 的 `SET_BONUSES`，改套裝資料時要一起改），核心效果和主／副屬性不計入。核心效果標明「限S0賽季生效」的古龍（鋼龍、滅盡龍、光稜龍）在 S0 結束後已失效，判斷寫在 `src/composables/visageBuild.ts`。
 
 ```jsonc
 {

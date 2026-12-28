@@ -14,13 +14,15 @@ import {
   skillMap,
   stageFor,
 } from '../data'
+import { visageMap } from '../data/visages'
 import type { ArmorPiece, PartId, SetSkill, Skill, Stage } from '../types'
 import { type BuildSlots, decodeBuild, emptySlots, encodeBuild, hasBuildData, isPlainCode } from './buildCode'
 import { fromShareCode, toShareCode } from './shareCode'
+import { VISAGE_SLOTS, emptyVisages, visageBudget } from './visageBuild'
 import { replaceUrl } from '../utils/replaceUrl'
 
 export { decodeBuild, encodeBuild } from './buildCode'
-export type { BuildCrew, BuildSlots, SlotState } from './buildCode'
+export type { BuildCrew, BuildExtras, BuildSlots, SlotState } from './buildCode'
 
 export interface EquippedSlot {
   part: PartId
@@ -156,7 +158,7 @@ export function computeSkills(equipped: EquippedSlot[], setStatuses: SetStatus[]
 
 /** 把一組配裝代碼算成清單要顯示的內容 */
 export function summarizeBuild(code: string) {
-  const { slots, adventurer, buddy, adventurerWeapon, adventurerType, adventurerElement } = decodeBuild(code)
+  const { slots, adventurer, buddy, adventurerWeapon, adventurerType, adventurerElement, visages } = decodeBuild(code)
   const equipped = computeEquipped(slots)
   const setStatuses = computeSetStatuses(equipped)
   const selectedAdventurer = adventurer ? adventurerMap.get(adventurer) : undefined
@@ -172,6 +174,7 @@ export function summarizeBuild(code: string) {
           }
         : selectedAdventurer,
     buddy: buddy ? buddyMap.get(buddy) : undefined,
+    visages,
     equipped,
     setStatuses,
     skills: computeSkills(equipped, setStatuses),
@@ -187,8 +190,21 @@ const adventurerWeapon = ref<string>('全武器')
 const adventurerType = ref<string>('全類型')
 const adventurerElement = ref<string>('全屬性')
 const buddy = ref<string | null>(null)
+/** 繪影 id，第 1 格是核心欄位（只記錄裝了哪些；套裝效果由 SkillSummary 計入合計） */
+const visages = ref(emptyVisages())
 const activePart = ref<PartId>('head')
 const pickerOpen = ref(false)
+
+const currentCode = computed(() =>
+  encodeBuild(slots, targetRarity.value, {
+    adventurer: adventurer.value,
+    buddy: buddy.value,
+    adventurerWeapon: adventurerWeapon.value,
+    adventurerType: adventurerType.value,
+    adventurerElement: adventurerElement.value,
+    visages: visages.value,
+  }),
+)
 
 function applyCode(code: string) {
   const decoded = decodeBuild(code)
@@ -198,6 +214,7 @@ function applyCode(code: string) {
   adventurerType.value = decoded.adventurerType ?? '全類型'
   adventurerElement.value = decoded.adventurerElement ?? '全屬性'
   buddy.value = decoded.buddy
+  visages.value = decoded.visages
   for (const part of PART_IDS) Object.assign(slots[part], decoded.slots[part])
 }
 
@@ -246,13 +263,7 @@ async function readHash() {
 }
 async function writeHash() {
   if (!hashReady) return
-  const code = encodeBuild(slots, targetRarity.value, {
-    adventurer: adventurer.value,
-    buddy: buddy.value,
-    adventurerWeapon: adventurerWeapon.value,
-    adventurerType: adventurerType.value,
-    adventurerElement: adventurerElement.value,
-  })
+  const code = currentCode.value
   store(code)
   const seq = ++writeSeq
   const share = code ? await toShareCode('', code) : ''
@@ -283,7 +294,7 @@ window.addEventListener('hashchange', (event) => {
   if (changedPage || performance.now() < ignoreHashUntil) writeHash()
   else readHash()
 })
-watch([slots, targetRarity, adventurer, adventurerWeapon, adventurerType, adventurerElement, buddy], writeHash, { deep: true })
+watch([slots, targetRarity, adventurer, adventurerWeapon, adventurerType, adventurerElement, buddy, visages], writeHash, { deep: true })
 
 // ---------- 動作 ----------
 function equip(pieceId: string) {
@@ -319,6 +330,13 @@ function setAdventurerElement(element: string) {
 function setBuddy(id: string | null) {
   buddy.value = id && buddyMap.has(id) ? id : null
 }
+/** 裝上／換掉第 index 格的繪影，null 是拿掉；超過佔用上限的不能裝 */
+function setVisage(index: number, id: string | null) {
+  if (index < 0 || index >= VISAGE_SLOTS) return
+  const visage = id ? visageMap.get(id) : undefined
+  if (id && (!visage || visage.cost > visageBudget(visages.value, index, visageMap))) return
+  visages.value[index] = id
+}
 function clearAll() {
   for (const part of PART_IDS) unequip(part)
   adventurer.value = null
@@ -326,6 +344,7 @@ function clearAll() {
   adventurerType.value = '全類型'
   adventurerElement.value = '全屬性'
   buddy.value = null
+  visages.value = emptyVisages()
 }
 function setRarity(part: PartId, rarity: number) {
   if (targetRarity.value !== 'max' && rarity > targetRarity.value) return
@@ -365,15 +384,6 @@ function loadBuild(code: string) {
 const equipped = computed(() => computeEquipped(slots))
 const setStatuses = computed(() => computeSetStatuses(equipped.value))
 const aggregatedSkills = computed(() => computeSkills(equipped.value, setStatuses.value))
-const currentCode = computed(() =>
-  encodeBuild(slots, targetRarity.value, {
-    adventurer: adventurer.value,
-    buddy: buddy.value,
-    adventurerWeapon: adventurerWeapon.value,
-    adventurerType: adventurerType.value,
-    adventurerElement: adventurerElement.value,
-  }),
-)
 
 export function useBuild() {
   return {
@@ -384,6 +394,8 @@ export function useBuild() {
     adventurerType,
     adventurerElement,
     buddy,
+    visages,
+    setVisage,
     setAdventurer,
     setAdventurerWeapon,
     setAdventurerType,

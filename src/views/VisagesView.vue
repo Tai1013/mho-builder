@@ -19,9 +19,9 @@ const KINDS = [{ value: 'all', label: '全部' }, ...SECTIONS.map((s) => ({ valu
 
 const kind = ref('all')
 const cost = ref('')
-const setId = ref('')
+const setIds = ref<string[]>([])
 const query = ref('')
-const selectedSet = computed(() => visageSetMap.get(setId.value))
+const selectedSets = computed(() => setIds.value.map((id) => visageSetMap.get(id)!))
 /** 點卡片上的套裝：開說明視窗 */
 const detailSet = ref<VisageSet | null>(null)
 
@@ -67,7 +67,7 @@ const sections = computed(() => {
         (c) =>
           c.kind === s.kind &&
           (!cost.value || c.cost === Number(cost.value)) &&
-          (!setId.value || c.sets.some((set) => set.id === setId.value)) &&
+          (!setIds.value.length || c.sets.some((set) => setIds.value.includes(set.id))) &&
           words.every((word) => c.text.includes(word)),
       ),
     }))
@@ -75,7 +75,7 @@ const sections = computed(() => {
 })
 
 // 篩選列固定在上面，捲到一半也能改條件；結果換了就回到最上面從頭看
-watch([kind, cost, setId, query], () => window.scrollTo({ top: 0 }))
+watch([kind, cost, setIds, query], () => window.scrollTo({ top: 0 }))
 </script>
 
 <template>
@@ -94,13 +94,15 @@ watch([kind, cost, setId, query], () => window.scrollTo({ top: 0 }))
         </button>
       </div>
       <SelectChip class="cost-select" :value="cost" :options="costOptions" label="佔用" @change="setCost" />
-      <VisageSetSelect v-model="setId" />
+      <VisageSetSelect v-model="setIds" />
       <CompactInput v-model="query" class="search" label="搜尋繪影" placeholder="搜尋名稱或效果" />
     </div>
 
-    <section v-if="selectedSet" class="set-panel" aria-label="套裝效果">
-      <h2><img :src="publicAssetUrl(selectedSet.image)" alt="" width="22" height="22" />{{ selectedSet.name }}</h2>
-      <p v-for="e in selectedSet.effects" :key="e.pieces"><b>{{ e.pieces }} 件</b>{{ e.effect }}</p>
+    <section v-if="selectedSets.length" class="set-panel set-list" aria-label="套裝效果">
+      <div v-for="s in selectedSets" :key="s.id">
+        <h2><img :src="publicAssetUrl(s.image)" alt="" width="22" height="22" />{{ s.name }}</h2>
+        <p v-for="e in s.effects" :key="e.pieces"><b>{{ e.pieces }} 件</b>{{ e.effect }}</p>
+      </div>
     </section>
     <details v-else class="set-panel">
       <summary>套裝效果一覽</summary>
@@ -132,7 +134,7 @@ watch([kind, cost, setId, query], () => window.scrollTo({ top: 0 }))
               v-for="set in c.sets"
               :key="set.id"
               type="button"
-              :class="{ on: set.id === setId }"
+              :class="{ on: setIds.includes(set.id) }"
               aria-haspopup="dialog"
               @click="detailSet = set"
             >
@@ -230,6 +232,8 @@ watch([kind, cost, setId, query], () => window.scrollTo({ top: 0 }))
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 14px 20px;
+}
+.set-panel .set-list {
   margin-top: 10px;
 }
 .section-title {

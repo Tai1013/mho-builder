@@ -112,3 +112,17 @@ test('融光怪力傷害百分比納入合計', () => {
   assert.equal(result.damage, 9)
   assert.equal(result.radiantDamage, 9)
 })
+
+test('繪影套裝加成計入合計，全屬性算進各屬性', () => {
+  const result = calculateDamageSummary(
+    [skill('dragon-damage-up', 1), skill('flash-draw', 7), skill('insight', 7)],
+    [['龍', 5], ['全屬性', 20], ['龍', 10], ['傷害', 6.5], ['會心', 5], ['物理', 17], ['奧義', 32], ['奧義蓄能', 5]],
+  )
+  const base = calculateDamageSummary([skill('dragon-damage-up', 1), skill('flash-draw', 7), skill('insight', 7)])
+  assert.equal(result.damage, base.damage + 6.5)
+  assert.equal(result.radiantDamage, base.radiantDamage + 6.5)
+  assert.equal(result.affinity, base.affinity + 5)
+  assert.deepEqual(result.elements.map((e) => [e.element, e.damage]), [['龍', base.elements[0].damage + 41.5]])
+  assert.deepEqual([result.allElements, result.physical, result.ultimate, result.ultimateCharge], [20, 17, 32, 5])
+  assert.equal(calculateDamageSummary([], [['奧義蓄能', 5]]).hasValues, true)
+})

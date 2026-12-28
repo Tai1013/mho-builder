@@ -10,12 +10,17 @@ import SkillSummary from '../components/SkillSummary.vue'
 import BuildStats from '../components/BuildStats.vue'
 import CrewCard from '../components/CrewCard.vue'
 import CrewPicker from '../components/CrewPicker.vue'
+import ToggleSwitch from '../components/ToggleSwitch.vue'
+import VisageCard from '../components/VisageCard.vue'
+import VisagePicker from '../components/VisagePicker.vue'
 
 /** 配裝頁（首頁） */
 const { clearAll, pickerOpen, syncHash } = useBuild()
 const { compactSlots } = storeToRefs(useUiPrefs())
 /** 冒險者／隨從選擇視窗：打開時是哪一種 */
 const crewOpen = ref<CrewKind | null>(null)
+/** 繪影選擇視窗：打開時從哪一格開始選 */
+const visageOpen = ref<number | null>(null)
 
 // 從別的頁面回來時網址沒有配裝代碼，補回去才能直接複製分享
 onMounted(syncHash)
@@ -28,16 +33,7 @@ onMounted(syncHash)
     <section class="slots" :class="{ compact: compactSlots }" aria-label="裝備欄位">
       <div class="slots-bar">
         <h2>裝備</h2>
-        <button
-          type="button"
-          role="switch"
-          class="switch"
-          :aria-checked="compactSlots"
-          @click="compactSlots = !compactSlots"
-        >
-          <span class="track" aria-hidden="true"><span class="knob" /></span>
-          簡易排版
-        </button>
+        <ToggleSwitch v-model="compactSlots">簡易排版</ToggleSwitch>
         <button type="button" class="ghost clear-btn" aria-label="清除全部裝備" @click="clearAll">清除</button>
       </div>
       <!-- 最上面左右兩格：冒險者、隨從 -->
@@ -46,12 +42,14 @@ onMounted(syncHash)
         <CrewCard kind="buddy" :compact="compactSlots" @open="crewOpen = 'buddy'" />
       </div>
       <SlotCard v-for="p in PARTS" :key="p.id" :part="p.id" :label="p.label" :compact="compactSlots" />
+      <VisageCard :compact="compactSlots" @open="visageOpen = $event" />
     </section>
     <SkillSummary :compact="compactSlots" />
   </main>
 
   <ArmorPicker v-if="pickerOpen" />
   <CrewPicker v-if="crewOpen" :kind="crewOpen" @close="crewOpen = null" />
+  <VisagePicker v-if="visageOpen !== null" :index="visageOpen" @close="visageOpen = null" />
 </template>
 
 <style scoped>
@@ -96,43 +94,6 @@ onMounted(syncHash)
   font-size: 13px;
   color: var(--muted);
   font-weight: 600;
-}
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font-size: 13px;
-  padding: 2px 0;
-  cursor: pointer;
-}
-.track {
-  position: relative;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--border);
-  transition: background 0.15s;
-  flex-shrink: 0;
-}
-.knob {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s;
-}
-.switch[aria-checked='true'] .track {
-  background: var(--accent);
-}
-.switch[aria-checked='true'] .knob {
-  transform: translateX(14px);
 }
 @media (max-width: 760px) {
   .layout {

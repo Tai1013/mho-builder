@@ -2,19 +2,25 @@
 import { computed, ref } from 'vue'
 import { useBuild } from '../composables/useBuild'
 import { calculateDamageSummary } from '../composables/damageSummary'
+import { activeVisageSets, visageSetBonuses } from '../composables/visageBuild'
+import { visageMap, visageSetMap } from '../data/visages'
 import SkillDetail from './SkillDetail.vue'
 import OverCapIcon from './OverCapIcon.vue'
 import SeasonBadge from './SeasonBadge.vue'
 
 const props = defineProps<{ compact?: boolean }>()
-const { setStatuses, aggregatedSkills } = useBuild()
+const { setStatuses, aggregatedSkills, visages } = useBuild()
 
 /** 簡易排版只列出已發動的套裝技能 */
 const activeSets = computed(() => setStatuses.value.filter((s) => s.active))
-const damageSummary = computed(() => calculateDamageSummary(aggregatedSkills.value))
+const visageBonuses = computed(() => visageSetBonuses(activeVisageSets(visages.value, visageMap, visageSetMap)))
+const damageSummary = computed(() => calculateDamageSummary(aggregatedSkills.value, visageBonuses.value))
 
+/** 繪影套裝有小數（6.5%），加減後去掉浮點誤差 */
+const round = (value: number) => Math.round(value * 10) / 10
 function damageText(normal: number, radiant: number) {
-  return `+${normal}${radiant !== normal ? `(${radiant})` : ''}%`
+  const [a, b] = [round(normal), round(radiant)]
+  return `+${a}${b !== a ? `(${b})` : ''}%`
 }
 
 /** 點技能跳出各等級說明 */
@@ -70,13 +76,17 @@ const detail = computed(() => aggregatedSkills.value.find((s) => s.key === detai
           <span v-if="damageSummary.elements.length > 1 && (e.attack - damageSummary.attack)">屬性攻擊 <b>+{{ e.attack - damageSummary.attack }}</b></span>
           <span v-if="(e.damage - damageSummary.damage) || (e.radiantDamage - damageSummary.radiantDamage)">屬性傷害 <b>{{ damageText(e.damage - damageSummary.damage, e.radiantDamage - damageSummary.radiantDamage) }}</b></span>
         </div>
-        <div v-if="damageSummary.elementalDamage || damageSummary.affinity || damageSummary.followUp" class="damage-line">
+        <div v-if="(damageSummary.allElements && !damageSummary.elements.length) || damageSummary.physical || damageSummary.ultimate || damageSummary.elementalDamage || damageSummary.affinity || damageSummary.followUp || damageSummary.ultimateCharge" class="damage-line">
+          <span v-if="damageSummary.allElements && !damageSummary.elements.length">屬性傷害 <b>+{{ damageSummary.allElements }}%</b></span>
+          <span v-if="damageSummary.physical">物理傷害 <b>+{{ damageSummary.physical }}%</b></span>
+          <span v-if="damageSummary.ultimate">奧義傷害 <b>+{{ damageSummary.ultimate }}%</b></span>
           <span v-if="damageSummary.elementalDamage">屬會傷害 <b>+{{ damageSummary.elementalDamage }}%</b></span>
           <span v-if="damageSummary.affinity">會心率 <b>+{{ damageSummary.affinity }}%</b></span>
           <span v-if="damageSummary.followUp">追擊傷害 <b>+{{ damageSummary.followUp }}%</b></span>
+          <span v-if="damageSummary.ultimateCharge">奧義蓄能 <b>+{{ damageSummary.ultimateCharge }}%</b></span>
         </div>
       </div>
-      <p class="estimate-note">假設技能條件均成立，百分比直接相加，非實際傷害；武器、招式與條件可能無法同時成立。<template v-if="damageSummary.elements.length === 1">屬性強化僅適用{{ damageSummary.elements[0]?.element }}屬性。</template>括號內為融光種，倍率與追擊傷害不計入合計。</p>
+      <p class="estimate-note"><template v-if="visageBonuses.length">已含繪影套裝效果。</template>假設技能條件均成立，百分比直接相加，非實際傷害；武器、招式與條件可能無法同時成立。<template v-if="damageSummary.elements.length && damageSummary.allElements">屬性傷害以{{ damageSummary.elements.map((e) => e.element).join('、') }}屬性計，其他屬性為 +{{ damageSummary.allElements }}%。</template><template v-else-if="damageSummary.elements.length === 1">屬性強化僅適用{{ damageSummary.elements[0]?.element }}屬性。</template>括號內為融光種，倍率與追擊傷害不計入合計。</p>
     </div>
     <!-- 簡易排版：只顯示技能名稱、格子、等級 -->
     <!-- 點技能可看各等級說明 -->

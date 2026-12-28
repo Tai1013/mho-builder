@@ -10,11 +10,14 @@ import {
   pieceMap,
   stageFor,
 } from '../data'
+import { visageMap } from '../data/visages'
 import type { PartId } from '../types'
+import { type VisageSlots, formatVisages, parseVisages } from './visageBuild'
 
 /**
  * 配裝代碼（網站內部用的格式：瀏覽器儲存、配裝紀錄、比對目前配裝）。
  * 例：r=9&a=pyro&b=kojiro&head=great-jagras.9&legs=kulu-ya-ku.7（a 冒險者、b 隨從，沒選就不寫）
+ * 繪影是 v=核心,第2格,…（繪影 id，見 visageBuild.ts），沒裝就不寫。
  * 給人看的網址和分享代碼會再轉成較短的亂碼格式（見 shareCode.ts）。
  */
 
@@ -34,6 +37,11 @@ export interface BuildCrew {
   adventurerElement?: string | null
 }
 
+/** 防具以外的配裝內容 */
+export interface BuildExtras extends BuildCrew {
+  visages: VisageSlots
+}
+
 const LEGACY_PROTAGONIST_WEAPONS: Record<string, string> = {
   'fated-adventurer-great-sword': '大劍',
   'fated-adventurer-long-sword': '太刀',
@@ -49,7 +57,7 @@ export function emptySlots(): BuildSlots {
   return Object.fromEntries(PART_IDS.map((p) => [p, { pieceId: null, rarity: null }])) as BuildSlots
 }
 
-export function encodeBuild(slots: BuildSlots, targetRarity: number | 'max', crew?: Partial<BuildCrew>): string {
+export function encodeBuild(slots: BuildSlots, targetRarity: number | 'max', crew?: Partial<BuildExtras>): string {
   const params = new URLSearchParams()
   if (targetRarity !== 'max') params.set('r', String(targetRarity))
   if (crew?.adventurer && adventurerMap.has(crew.adventurer)) {
@@ -69,10 +77,12 @@ export function encodeBuild(slots: BuildSlots, targetRarity: number | 'max', cre
     const piece = s.pieceId ? pieceMap.get(s.pieceId) : undefined
     if (piece) params.set(part, `${piece.series}.${s.rarity ?? ''}`)
   }
+  const visages = formatVisages(crew?.visages ?? [])
+  if (visages) params.set('v', visages)
   return params.toString()
 }
 
-export function decodeBuild(code: string): { slots: BuildSlots; targetRarity: number | 'max' } & BuildCrew {
+export function decodeBuild(code: string): { slots: BuildSlots; targetRarity: number | 'max' } & BuildExtras {
   const params = new URLSearchParams(code)
   const t = params.get('r')
   const target: number | 'max' = t && /^\d+$/.test(t) ? Number(t) : 'max'
@@ -114,13 +124,14 @@ export function decodeBuild(code: string): { slots: BuildSlots; targetRarity: nu
     adventurerWeapon,
     adventurerType,
     adventurerElement,
+    visages: parseVisages(params.get('v') ?? '', visageMap),
   }
 }
 
 /** 代碼裡有沒有任何配裝資料（部位或目標稀有度） */
 export function hasBuildData(code: string): boolean {
   const params = new URLSearchParams(code)
-  return params.has('r') || params.has('a') || params.has('b') || params.has('aw') || params.has('at') || params.has('ae') || PART_IDS.some((p) => params.has(p))
+  return params.has('r') || params.has('a') || params.has('b') || params.has('aw') || params.has('at') || params.has('ae') || params.has('v') || PART_IDS.some((p) => params.has(p))
 }
 
 /** 舊格式（head=...&r=10）一定有「=」；分享代碼只有英數和 - _ */

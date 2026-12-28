@@ -1,4 +1,5 @@
 import type { AggregatedSkill } from './useBuild'
+import type { VisageBonus } from './visageBuild'
 
 type Element = '火' | '水' | '雷' | '冰' | '龍'
 interface ElementBonus { attack: number; damage: number; radiantDamage: number }
@@ -25,13 +26,18 @@ const stackedDamageSkills = new Map<string, number>([
   ['gamekee-175', 2], ['gamekee-178', 2], ['gamekee-183', 3], ['gamekee-184', 3],
 ])
 
-export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'effect'>[]) {
+/** visageBonuses：已發動的繪影套裝加成，對一般種和融光種都一樣 */
+export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'effect'>[], visageBonuses: VisageBonus[] = []) {
   let attack = 0
   let damage = 0
   let radiantDamage = 0
   let elementalDamage = 0
   let affinity = 0
   let followUp = 0
+  let allElements = 0
+  let physical = 0
+  let ultimate = 0
+  let ultimateCharge = 0
   const bonuses = new Map<Element, ElementBonus>()
 
   for (const { key, effect } of skills) {
@@ -93,12 +99,30 @@ export function calculateDamageSummary(skills: Pick<AggregatedSkill, 'key' | 'ef
     }
   }
 
+  for (const [type, percent] of visageBonuses) {
+    if (type === '傷害') {
+      damage += percent
+      radiantDamage += percent
+    } else if (type === '會心') affinity += percent
+    else if (type === '全屬性') allElements += percent
+    else if (type === '物理') physical += percent
+    else if (type === '奧義') ultimate += percent
+    else if (type === '奧義蓄能') ultimateCharge += percent
+    else {
+      const bonus = bonuses.get(type) ?? { attack: 0, damage: 0, radiantDamage: 0 }
+      bonus.damage += percent
+      bonus.radiantDamage += percent
+      bonuses.set(type, bonus)
+    }
+  }
+
   return {
-    attack, damage, radiantDamage, elementalDamage, affinity, followUp,
+    attack, damage, radiantDamage, elementalDamage, affinity, followUp, allElements, physical, ultimate, ultimateCharge,
+    // 全屬性傷害也是屬性傷害，直接算進每個屬性；allElements 另外給沒列出的屬性用
     elements: elements.flatMap((element) => {
       const bonus = bonuses.get(element)
-      return bonus ? [{ element, attack: attack + bonus.attack, damage: damage + bonus.damage, radiantDamage: radiantDamage + bonus.radiantDamage }] : []
+      return bonus ? [{ element, attack: attack + bonus.attack, damage: damage + bonus.damage + allElements, radiantDamage: radiantDamage + bonus.radiantDamage + allElements }] : []
     }),
-    hasValues: Boolean(attack || damage || radiantDamage || elementalDamage || affinity || followUp || bonuses.size),
+    hasValues: Boolean(attack || damage || radiantDamage || elementalDamage || affinity || followUp || allElements || physical || ultimate || ultimateCharge || bonuses.size),
   }
 }

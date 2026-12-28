@@ -2,9 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { PARTS, pieceMap, seriesMap, seriesMonster } from '../data'
+import { visageMap, visageSetMap } from '../data/visages'
 import { summarizeBuild, useBuild } from '../composables/useBuild'
 import { useModalHistory } from '../composables/useModalHistory'
 import { fromShareCode, toShareCode } from '../composables/shareCode'
+import { VISAGE_MAX_COST, activeVisageSets, visageCost } from '../composables/visageBuild'
+import { publicAssetUrl } from '../utils/publicAssetUrl'
 import { useSavedBuilds, type SavedBuild } from '../stores/savedBuilds'
 import MonsterIcon from './MonsterIcon.vue'
 import OverCapIcon from './OverCapIcon.vue'
@@ -15,13 +18,13 @@ const emit = defineEmits<{ close: [] }>()
 const close = () => emit('close')
 useModalHistory(close)
 
-const { equipped, currentCode, loadBuild } = useBuild()
+const { equipped, visages, currentCode, loadBuild } = useBuild()
 const saved = useSavedBuilds()
 const { builds } = storeToRefs(saved)
 
 // ---------- 儲存目前配裝 ----------
 const title = ref('')
-const canSave = computed(() => equipped.value.length > 0)
+const canSave = computed(() => equipped.value.length > 0 || visages.value.some(Boolean))
 /** 目前配裝已經存在清單裡的那一組 */
 const savedAs = computed(() => builds.value.find((b) => b.code === currentCode.value))
 function save() {
@@ -56,6 +59,10 @@ const rows = computed(() =>
       }),
       activeSets: sum.setStatuses.filter((s) => s.active),
       skills: sum.skills,
+      /** 有裝的繪影，第一格（核心）標出來 */
+      visages: sum.visages.flatMap((id, i) => (id ? [{ i, v: visageMap.get(id)! }] : [])),
+      visageCost: visageCost(sum.visages, visageMap),
+      visageSets: activeVisageSets(sum.visages, visageMap, visageSetMap),
       /** 這組配裝用到的最高稀有度＝最低要有幾階才配得出來 */
       needRarity: sum.equipped.length ? Math.max(...sum.equipped.map((e) => e.stage.rarity)) : null,
     }
@@ -72,7 +79,7 @@ function toggle(id: string) {
 function onLoad(build: SavedBuild) {
   if (build.code !== currentCode.value) {
     // 目前的配裝沒存過就會被蓋掉，先確認
-    if (equipped.value.length && !savedAs.value && !confirm(`目前的配裝還沒儲存，載入「${build.name}」後會被取代。要繼續嗎？`)) return
+    if (canSave.value && !savedAs.value && !confirm(`目前的配裝還沒儲存，載入「${build.name}」後會被取代。要繼續嗎？`)) return
     loadBuild(build.code)
   }
   close()
@@ -224,7 +231,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
             <button type="submit" class="primary" :disabled="!canSave">儲存目前配裝</button>
           </form>
           <template v-if="!importOpen">
-            <p v-if="!canSave" class="hint">目前沒有裝備，選好防具後再來儲存。</p>
+            <p v-if="!canSave" class="hint">目前沒有裝備，選好防具或繪影後再來儲存。</p>
             <p v-else-if="savedAs" class="hint">目前配裝已存為「{{ savedAs.name }}」</p>
           </template>
           <!-- 匯入：貼上別人給的分享代碼 -->
@@ -307,6 +314,27 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                         <!-- 冒險者另外寫武器・類型（主角冒險者要靠武器區分） -->
                         <small v-if="'weapon' in x.c!">{{ x.c.weapon }}・{{ x.c.type }}</small>
                       </span>
+                    </li>
+                  </ul>
+                </template>
+                <template v-if="r.visages.length">
+                  <div class="d-title">繪影<span class="d-cost">佔用 {{ r.visageCost }}/{{ VISAGE_MAX_COST }}</span></div>
+                  <div class="d-visages">
+                    <img
+                      v-for="x in r.visages"
+                      :key="x.i"
+                      :class="{ core: x.i === 0 }"
+                      :src="publicAssetUrl(x.v.image)"
+                      :alt="`${x.i === 0 ? '核心：' : ''}${x.v.name.replace('繪影・', '')}`"
+                      :title="x.v.name"
+                      width="32"
+                      height="32"
+                    />
+                  </div>
+                  <ul v-if="r.visageSets.length" class="d-list">
+                    <li v-for="s in r.visageSets" :key="s.set.id">
+                      <span class="d-name">{{ s.set.name }}</span>
+                      <span class="d-count">{{ s.count }} 件</span>
                     </li>
                   </ul>
                 </template>
@@ -690,6 +718,24 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+.d-cost {
+  margin-left: auto;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.d-visages {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.d-visages img {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--chip);
+}
+.d-visages .core {
+  border: 2px solid var(--accent);
 }
 .d-list {
   list-style: none;
