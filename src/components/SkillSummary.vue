@@ -410,6 +410,22 @@ h3:first-child {
   background: var(--accent-bg);
   border-color: var(--accent-border);
 }
+/* 整列有底色（S1 技能、點擊時）：裁在圓角內，上下留白算在頭尾兩列裡，底色才會填滿 */
+.compact-list.skills-compact {
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.compact-list.skills-compact li:first-child {
+  padding-top: 8px;
+}
+.compact-list.skills-compact li:last-child {
+  padding-bottom: 8px;
+}
+/* 鍵盤焦點框往內縮，不會被裁掉 */
+.compact-list.skills-compact li:focus-visible {
+  outline-offset: -2px;
+}
 .compact-list.skills-compact li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 52px;
