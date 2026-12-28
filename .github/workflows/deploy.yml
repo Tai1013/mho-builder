@@ -45,6 +45,7 @@ jobs:
             src/data/monsters.json
             src/data/adventurers.json
             src/data/buddies.json
+            src/data/visages.json
             scripts/manual_data.json
           )
 

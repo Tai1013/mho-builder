@@ -28,6 +28,7 @@ npm run dev
 | `skills.json` | 88 個技能，含各等級效果 |
 | `set-skills.json` | 40 個套裝技能，含發動件數與加成的技能 |
 | `monsters.json` | 57 隻魔物，含圖示網址、大小、種族、棲息地、屬性／異常弱點、肉質 |
+| `visages.json` | 109 件金色繪影、14 組繪影套裝，以及主／副屬性數值 |
 | `meta.json` | 部位 id 與中文名稱 |
 
 ### `armor.json`
@@ -109,7 +110,35 @@ npm run dev
 
 配裝頁的魔物篩選規則：系列有 `monster` 就用它，沒有的話用 `materialMonsters`（所以巨蜂／燕尾蝶／獨角仙套裝都歸在「巨蜂」底下），兩者都沒有的歸在「無魔物素材」。
 
+### `visages.json`
+
+繪影圖鑑（`/visages`）使用，來源是 [GameKee 繪影圖鑑](https://www.gamekee.com/mho/database/j32g5b)。圖鑑只顯示自帶詞條的種類，完整數值保留給之後的配裝功能。
+
+```jsonc
+{
+  "source": { "name": "gamekee.com", "url": "…" },
+  "maxLevel": 10,
+  "sets": [
+    { "id": "ink-of-dragon", "name": "影繪之破龍", "image": "…",
+      "effects": [ { "pieces": 2, "effect": "龍屬性傷害+5%。" } ] }
+  ],
+  // 主屬性（自帶詞條）：同佔用的繪影共用一組；tiers[品階][等級 - 1]，cost-3-fixed 是數值固定的天光盡伏・光稜龍
+  "mainStats": { "cost-3": { "slots": 2, "options": [ { "stat": "屬性傷害", "tag": "屬性", "unit": "%", "tiers": [[2.44, …]] } ] } },
+  // 副屬性：所有繪影共用；tiers[品階] 是可能出現的數值
+  "subStats": { "unlockLevels": [2, 4, 6, 8, 10], "options": [ { "stat": "防禦力", "unit": "", "tiers": [[4, 5, 6], …] } ] },
+  "visages": [
+    { "id": "great-jagras/ink-of-dragon",   // 魔物 id/套裝 id；同魔物不同套裝是不同繪影
+      "name": "繪影・大凶豺龍", "monsterId": "great-jagras",
+      "kind": "large",                      // large 魔物、small 小怪（佔用 1，沒有核心效果）
+      "cost": 3, "season": "S0", "setId": "ink-of-dragon",
+      "core": { "id": 4001, "effect": "…" },
+      "mainStats": "cost-3", "image": "…", "sourceId": "10001500-1008" }
+  ]
+}
+```
+
 ### 已知的來源資料缺漏
+
 
 - 「融光種大凶顎龍套裝」在來源網站的魔物連結指向小型的「融光種凶顎龍」，但素材全是「融光種大凶顎龍的…」，所以 `parse_pages.py` 的 `MONSTER_OVERRIDES` 把它修正為 `radiant-great-girros`。
 - `radiant-jyuratodus/arms` 稀有度 10 的「獵手直覺」來源網站沒有標等級，遊戲內確認是 Lv1，由 `parse_pages.py` 的 `SKILL_LEVEL_OVERRIDES` 補上。之後若再遇到沒標等級又沒補的技能，會存成 `level: null`（配裝頁暫以 Lv1 計算並標「?」）。

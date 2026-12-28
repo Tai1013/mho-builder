@@ -111,3 +111,57 @@ export interface Buddy {
   /** 類型：進擊／控場／輔助 */
   type: string
 }
+
+/** 繪影套裝：裝備同套裝的繪影達到件數就發動 */
+export interface VisageSet {
+  id: string
+  name: string
+  image: string
+  effects: { pieces: number; effect: string }[]
+}
+
+/** 主屬性標籤（圖鑑只顯示會出現哪幾種，不顯示數值） */
+export type VisageTag = '奧義' | '會心' | '屬性'
+
+export interface VisageMainStat {
+  stat: string
+  tag: VisageTag
+  unit: '%' | ''
+  /** [品階][等級 - 1]，品階由低到高 */
+  tiers: number[][]
+}
+
+export interface VisageSubStat {
+  stat: string
+  unit: '%' | ''
+  /** [品階] = 該品階可能出現的數值，品階由低到高 */
+  tiers: number[][]
+}
+
+/** 繪影（金色）。同一隻魔物有不同套裝時是不同的繪影 */
+export interface Visage {
+  /** 魔物 id/套裝 id，例如 great-jagras/ink-of-dragon */
+  id: string
+  name: string
+  monsterId: string
+  /** large 魔物、small 小怪（佔用 1，沒有核心效果） */
+  kind: 'large' | 'small'
+  cost: number
+  /** 加入遊戲的賽季 */
+  season: string
+  setId: string
+  core: { id: number; effect: string } | null
+  /** visages.json 的 mainStats 的 key */
+  mainStats: string
+  image: string
+  sourceId: string
+}
+
+export interface VisageData {
+  source: { name: string; url: string }
+  maxLevel: number
+  sets: VisageSet[]
+  mainStats: Record<string, { slots: number; options: VisageMainStat[] }>
+  subStats: { unlockLevels: number[]; options: VisageSubStat[] }
+  visages: Visage[]
+}

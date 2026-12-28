@@ -121,7 +121,7 @@ export function isPieceSelectable(piece: ArmorPiece): boolean {
 }
 /**
  * 右上角的目標稀有度是上限：部件要能在上限以內配裝（最低階不超過上限）。
- * 目標是「各部位最高」時沒有上限。
+ * 目標是「最高」時沒有上限。
  */
 export function fitsTarget(piece: ArmorPiece, target: number | 'max'): boolean {
   const known = selectableStages(piece)
@@ -224,7 +224,7 @@ export type CrewKind = 'adventurer' | 'buddy'
 export const CREW_LABEL: Record<CrewKind, string> = { adventurer: '冒險者', buddy: '隨從' }
 /**
  * 名稱下面的小字：冒險者是「武器種類・屬性」＋「類型」（例：大劍・龍屬性、進擊），隨從只有類型。
- * 選擇視窗格子小，一個元素一行；裝備格和配裝清單用「・」接成一行。
+ * 選擇視窗格子小，一個元素一行；裝備格和配裝紀錄用「・」接成一行。
  */
 export function crewMeta(c: Adventurer | Buddy): string[] {
   if (!('weapon' in c)) return [c.type]

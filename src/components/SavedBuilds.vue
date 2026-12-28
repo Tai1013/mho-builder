@@ -202,7 +202,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
       <div ref="sheetEl" class="sheet" role="dialog" aria-modal="true" aria-labelledby="saved-title" tabindex="-1">
         <header class="sheet-head">
           <div class="title-row">
-            <h2 id="saved-title">配裝清單</h2>
+            <h2 id="saved-title">紀錄</h2>
             <span class="count">{{ builds.length }} 組</span>
             <button type="button" class="link-btn" :aria-expanded="importOpen" @click="toggleImport">
               {{ importOpen ? '取消匯入' : '匯入代碼' }}
@@ -349,7 +349,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                     type="button"
                     class="ghost share"
                     :class="{ ok: copiedId === r.build.id }"
-                    title="複製分享代碼，貼給別人就能在配裝清單匯入"
+                    title="複製分享代碼，貼給別人就能在紀錄匯入"
                     @click="onExport(r.build)"
                   >
                     {{ copiedId === r.build.id ? '已複製' : '複製代碼' }}

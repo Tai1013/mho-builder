@@ -8,11 +8,13 @@
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "data:gamekee": "node scripts/import_gamekee_armor.mjs --apply"
+    "data:gamekee": "node scripts/import_gamekee_armor.mjs --apply",
+    "data:visages": "node scripts/import_gamekee_visages.mjs --apply"
   },
   "dependencies": {
     "pinia": "^4.1.0",
-    "vue": "^3.5.44"
+    "vue": "^3.5.44",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

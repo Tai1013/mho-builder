@@ -17,6 +17,7 @@ import {
 import type { ArmorPiece, PartId, SetSkill, Skill, Stage } from '../types'
 import { type BuildSlots, decodeBuild, emptySlots, encodeBuild, hasBuildData, isPlainCode } from './buildCode'
 import { fromShareCode, toShareCode } from './shareCode'
+import { replaceUrl } from '../utils/replaceUrl'
 
 export { decodeBuild, encodeBuild } from './buildCode'
 export type { BuildCrew, BuildSlots, SlotState } from './buildCode'
@@ -60,7 +61,7 @@ export interface SetStatus {
   active: boolean
 }
 
-// ---------- 計算（給目前配裝和配裝清單共用） ----------
+// ---------- 計算（給目前配裝和配裝紀錄共用） ----------
 export function computeEquipped(slots: BuildSlots): EquippedSlot[] {
   const out: EquippedSlot[] = []
   for (const part of PART_IDS) {
@@ -218,8 +219,11 @@ function store(code: string) {
 }
 
 // ---------- URL hash 同步（方便分享配裝） ----------
-// 網址 # 後面放分享代碼（跟配裝清單「匯出」同一種，只是沒有標題），比舊的 head=...&legs=... 短很多。
+// 網址 # 後面放分享代碼（跟配裝紀錄「匯出」同一種，只是沒有標題），比舊的 head=...&legs=... 短很多。
 // 舊格式的網址（以前分享出去的連結）也還能開。分享代碼要壓縮／解壓縮，所以讀寫都是非同步的。
+// 只有配裝頁（網站首頁）的網址帶配裝；在別的頁面（例如繪影圖鑑）不讀也不寫。
+const BUILD_PATHS = [import.meta.env.BASE_URL, `${import.meta.env.BASE_URL}index.html`]
+const onBuildPage = () => BUILD_PATHS.includes(location.pathname)
 let hashReady = false
 let readSeq = 0
 let writeSeq = 0
@@ -229,11 +233,16 @@ async function codeFromHash(hash: string): Promise<string | null> {
   const got = await fromShareCode(hash, { allowEmpty: true })
   return got ? got.code : null
 }
+/** 打開頁面或分享連結：右上角的稀有度一律從「最高」開始，各部位維持原本選的稀有度 */
+function openCode(code: string) {
+  applyCode(code)
+  targetRarity.value = 'max'
+}
 async function readHash() {
   const seq = ++readSeq
   const code = await codeFromHash(location.hash.slice(1))
   if (seq !== readSeq || code == null) return // 有更新的網址要讀，或代碼看不懂 → 不動目前配裝
-  applyCode(code)
+  openCode(code)
 }
 async function writeHash() {
   if (!hashReady) return
@@ -247,16 +256,16 @@ async function writeHash() {
   store(code)
   const seq = ++writeSeq
   const share = code ? await toShareCode('', code) : ''
-  if (seq !== writeSeq) return // 這段時間配裝又改了，交給最新那次寫
-  // 保留 history.state（選擇視窗用它來支援手機返回鍵）
-  history.replaceState(history.state, '', share ? `#${share}` : location.pathname + location.search)
+  // 這段時間配裝又改了（交給最新那次寫），或已經換到別的頁面
+  if (seq !== writeSeq || !onBuildPage()) return
+  replaceUrl(location.pathname + location.search + (share ? `#${share}` : ''))
 }
 
 // 網址有配裝（例如別人分享的連結）就用網址的；沒有就接著用瀏覽器存的
 async function initFromUrl() {
-  const hash = location.hash.slice(1)
+  const hash = onBuildPage() ? location.hash.slice(1) : ''
   const code = hash ? await codeFromHash(hash) : null
-  applyCode(code && hasBuildData(code) ? code : loadStored())
+  openCode(code && hasBuildData(code) ? code : loadStored())
   hashReady = true
   writeHash()
 }
@@ -267,8 +276,11 @@ let ignoreHashUntil = 0
 function suppressHashRead() {
   ignoreHashUntil = performance.now() + 600
 }
-window.addEventListener('hashchange', () => {
-  if (performance.now() < ignoreHashUntil) writeHash()
+window.addEventListener('hashchange', (event) => {
+  if (!onBuildPage()) return
+  // 從別的頁面按上一頁回來，網址可能是較舊的配裝，以目前配裝為準
+  const changedPage = new URL(event.oldURL).pathname !== new URL(event.newURL).pathname
+  if (changedPage || performance.now() < ignoreHashUntil) writeHash()
   else readHash()
 })
 watch([slots, targetRarity, adventurer, adventurerWeapon, adventurerType, adventurerElement, buddy], writeHash, { deep: true })
@@ -382,6 +394,7 @@ export function useBuild() {
     openPicker,
     closePicker,
     suppressHashRead,
+    syncHash: writeHash,
     equipped,
     setStatuses,
     aggregatedSkills,

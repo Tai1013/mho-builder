@@ -13,7 +13,7 @@ import {
 import type { PartId } from '../types'
 
 /**
- * 配裝代碼（網站內部用的格式：瀏覽器儲存、配裝清單、比對目前配裝）。
+ * 配裝代碼（網站內部用的格式：瀏覽器儲存、配裝紀錄、比對目前配裝）。
  * 例：r=9&a=pyro&b=kojiro&head=great-jagras.9&legs=kulu-ya-ku.7（a 冒險者、b 隨從，沒選就不寫）
  * 給人看的網址和分享代碼會再轉成較短的亂碼格式（見 shareCode.ts）。
  */

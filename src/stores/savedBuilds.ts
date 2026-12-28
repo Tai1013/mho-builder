@@ -30,7 +30,7 @@ function newId() {
 }
 
 /**
- * 配裝清單（存在瀏覽器裡，重新整理後保留）。
+ * 配裝紀錄（存在瀏覽器裡，重新整理後保留）。
  * 最新存的放最上面。
  */
 export const useSavedBuilds = defineStore('savedBuilds', () => {

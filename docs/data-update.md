@@ -43,3 +43,4 @@ python3 scripts/parse_pages.py "$CACHE" "$CACHE/generated"
 - `scripts/parse_pages.py [cache_dir] [out_dir]`：解析快取。務必提供 `out_dir`，並指向暫存目錄，而非 `src/data/`。
 - `parse_pages.py` 會容忍來源頁面空白防禦值及部分 HTML 屬性變動；但來源網站仍可能改版，故每次都要人工檢查解析警告與輸出差異。
 - 抓取完成後不需要把 HTML 快取加入版本控制；專案已忽略 `scripts/.cache` 與 `scripts/.cache-refresh/`，建議仍使用系統暫存目錄。
+- `scripts/import_gamekee_visages.mjs`：取得 GameKee 繪影圖鑑。`node scripts/import_gamekee_visages.mjs` 只輸出到系統暫存目錄預覽，確認後用 `npm run data:visages` 寫入 `src/data/visages.json` 並下載圖示。文字已對照 [GameWith.ai 繪影一覽](https://gamewith.ai/monster-hunter-outlanders/zh-hant/visages) 的繁中用語（例外：cost 在遊戲內是「佔用」，不用 GameWith.ai 的「消耗」），差異寫在腳本的 `terms`、`coreOverrides`、`setEffectOverrides`；S1 繪影目前只有 GameKee 有，GameWith.ai 上架後要再核對。遇到新套裝、新魔物或看不懂的格式時腳本會直接報錯，不會寫出不完整的資料。

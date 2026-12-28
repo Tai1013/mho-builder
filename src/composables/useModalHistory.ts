@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useBuild } from './useBuild'
 
 /**
- * 全螢幕視窗（選防具、配裝清單）共用：
+ * 全螢幕視窗（選防具、配裝紀錄）共用：
  * 開啟時多推一筆歷史紀錄，手機按返回鍵是關閉視窗而不是離開頁面；開著的時候鎖住背景捲動。
  */
 export function useModalHistory(close: () => void) {

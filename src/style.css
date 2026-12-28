@@ -130,16 +130,20 @@ select,
   outline: none;
 }
 
-button.ghost {
+button.ghost,
+a.ghost {
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 8px;
   padding: 5px 10px;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  button.ghost:hover {
+  button.ghost:hover,
+  a.ghost:hover {
     border-color: var(--accent-border);
     color: var(--accent);
   }
