@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { type VisageGroup, visageGroups, visageSetMap, visageSets, visageTags } from '../data/visages'
+import type { VisageSet } from '../types'
 import { publicAssetUrl } from '../utils/publicAssetUrl'
 import CompactInput from '../components/CompactInput.vue'
 import SeasonBadge from '../components/SeasonBadge.vue'
 import SelectChip from '../components/SelectChip.vue'
+import VisageSetDetail from '../components/VisageSetDetail.vue'
 import VisageSetSelect from '../components/VisageSetSelect.vue'
 
 /** 繪影圖鑑：分魔物、小怪兩區；自帶詞條只標種類，不列數值 */
@@ -20,6 +22,8 @@ const cost = ref('')
 const setId = ref('')
 const query = ref('')
 const selectedSet = computed(() => visageSetMap.get(setId.value))
+/** 點卡片上的套裝：開說明視窗 */
+const detailSet = ref<VisageSet | null>(null)
 
 const cards = visageGroups.map((group: VisageGroup) => {
   const [first] = group.visages
@@ -70,10 +74,8 @@ const sections = computed(() => {
     .filter((s) => s.cards.length)
 })
 
-function toggleSet(id: string) {
-  setId.value = setId.value === id ? '' : id
-  window.scrollTo({ top: 0 })
-}
+// 篩選列固定在上面，捲到一半也能改條件；結果換了就回到最上面從頭看
+watch([kind, cost, setId, query], () => window.scrollTo({ top: 0 }))
 </script>
 
 <template>
@@ -131,9 +133,8 @@ function toggleSet(id: string) {
               :key="set.id"
               type="button"
               :class="{ on: set.id === setId }"
-              :aria-pressed="set.id === setId"
-              :title="`只看${set.name}`"
-              @click="toggleSet(set.id)"
+              aria-haspopup="dialog"
+              @click="detailSet = set"
             >
               <img :src="publicAssetUrl(set.image)" alt="" width="18" height="18" loading="lazy" />{{ set.name }}
             </button>
@@ -144,6 +145,8 @@ function toggleSet(id: string) {
     </section>
     <p v-if="!sections.length" class="empty">沒有符合的繪影</p>
   </main>
+
+  <VisageSetDetail v-if="detailSet" :set="detailSet" @close="detailSet = null" />
 </template>
 
 <style scoped>
@@ -156,10 +159,18 @@ function toggleSet(id: string) {
   padding: 16px;
 }
 .filters {
+  --pad: 16px;
+  position: sticky;
+  z-index: 4;
+  top: var(--topbar-h);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  /* 底色蓋滿左右留白，卡片捲過去時才不會從旁邊露出來 */
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) -8px;
+  padding: var(--pad) var(--pad) 8px;
+  background: var(--bg);
 }
 .kinds {
   display: flex;
@@ -336,6 +347,9 @@ h3 {
 @media (max-width: 760px) {
   .visages {
     padding: 12px;
+  }
+  .filters {
+    --pad: 12px;
   }
 }
 </style>

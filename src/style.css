@@ -20,6 +20,8 @@
   --on-over: #ffffff;
   /* 刪除之類的危險操作 */
   --danger: #c0392b;
+  /* 頂端列高度（App.vue 的 .topbar：上下內距＋32px 按鈕＋底線），要固定在它下面的元素用 */
+  --topbar-h: calc(max(10px, env(safe-area-inset-top)) + 43px);
 
   font-family: system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
   font-size: 14px;
@@ -97,9 +99,12 @@ body {
 }
 
 /* 選擇視窗開啟時鎖住背景捲動 */
-html.modal-open,
-html.modal-open body {
+html.modal-open {
   overflow: hidden;
+}
+/* body 用 clip：hidden 會讓 body 變成捲動容器，固定在上面的頂端列、篩選列會跟著捲走 */
+html.modal-open body {
+  overflow: clip;
 }
 
 input,
