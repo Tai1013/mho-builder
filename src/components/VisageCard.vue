@@ -41,7 +41,7 @@ function openCard(event: MouseEvent) {
       </p>
       <div v-for="s in sets" :key="s.set.id" class="set">
         <div class="set-name">
-          <img :src="publicAssetUrl(s.set.image)" alt="" width="18" height="18" />{{ s.set.name }}<b>{{ s.count }} 件</b>
+          <img :src="publicAssetUrl(s.set.image)" alt="" width="18" height="18" />{{ s.set.name }}<b>{{ s.tier }} 件</b>
         </div>
         <p v-for="e in s.effects" :key="e.pieces" class="effect">
           <b>{{ e.pieces }} 件</b><span>{{ e.effect }}</span>

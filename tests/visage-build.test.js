@@ -31,18 +31,18 @@ test('資料沒有的、超過佔用上限的、多出來的格子都不會裝�
 test('套裝依件數發動，核心格算兩件，重複的繪影不算', () => {
   const [a, b, c] = pick('unyielding-destroyer', 1)
   const [x, y] = pick('storm-sovereign', 1)
-  const status = (ids) => activeVisageSets(ids, map, sets).map((s) => [s.set.id, s.count, s.effects.length])
+  const status = (ids) => activeVisageSets(ids, map, sets).map((s) => [s.set.id, s.tier, s.effects.length])
   // 只裝核心格就是 2 件，一般格一隻只算 1 件
   assert.deepEqual(status([a]), [['unyielding-destroyer', 2, 1]])
   assert.deepEqual(status([null, a]), [])
   assert.deepEqual(status([null, a, b, x]), [['unyielding-destroyer', 2, 1]])
-  // 核心加兩格就是 4 件
-  assert.deepEqual(status([a, b, x]), [['unyielding-destroyer', 3, 1]])
+  // 湊到 3 件仍是 2 件套，核心加兩格才是 4 件套
+  assert.deepEqual(status([a, b, x]), [['unyielding-destroyer', 2, 1]])
   assert.deepEqual(status([a, b, c, x, y]), [['unyielding-destroyer', 4, 2], ['storm-sovereign', 2, 1]])
   // 重複的只算一次，跟核心格重複時仍是核心的兩件
   assert.deepEqual(status([null, a, a]), [])
   assert.deepEqual(status([a, a, a, a, a]), [['unyielding-destroyer', 2, 1]])
-  assert.deepEqual(status([a, b, b, a]), [['unyielding-destroyer', 3, 1]])
+  assert.deepEqual(status([a, b, b, a]), [['unyielding-destroyer', 2, 1]])
 })
 
 test('只有 S0 限定的三隻古龍核心效果失效', () => {
@@ -53,7 +53,7 @@ test('只有 S0 限定的三隻古龍核心效果失效', () => {
 test('每個還有效的套裝效果都有合計加成，數字跟效果文字一致', () => {
   for (const set of data.sets) {
     for (const effect of set.effects) {
-      const bonuses = visageSetBonuses([{ set, count: effect.pieces, effects: [effect] }])
+      const bonuses = visageSetBonuses([{ set, tier: effect.pieces, effects: [effect] }])
       const label = `${set.name} ${effect.pieces} 件`
       if (effect.effect.includes('限S0賽季生效')) {
         assert.deepEqual(bonuses, [], label)

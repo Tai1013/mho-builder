@@ -335,7 +335,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
                   <ul v-if="r.visageSets.length" class="d-list">
                     <li v-for="s in r.visageSets" :key="s.set.id">
                       <span class="d-name">{{ s.set.name }}</span>
-                      <span class="d-count">{{ s.count }} 件</span>
+                      <span class="d-count">{{ s.tier }} 件</span>
                     </li>
                   </ul>
                 </template>

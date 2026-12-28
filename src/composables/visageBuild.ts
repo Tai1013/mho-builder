@@ -40,12 +40,13 @@ export const coreExpired = (visage: Visage) => !!visage.core?.effect.includes('�
 
 export interface VisageSetStatus {
   set: VisageSet
-  count: number
+  /** 觸發到幾件套（2 或 4），不是實際裝了幾件：湊到 3 件仍是 2 件套 */
+  tier: number
   /** 已發動的效果 */
   effects: VisageSet['effects']
 }
 
-/** 有發動效果的套裝，件數多的在前；核心欄位算兩件，同一張繪影重複裝只算一次 */
+/** 有發動效果的套裝，觸發件數多的在前；核心欄位算兩件，同一張繪影重複裝只算一次 */
 export function activeVisageSets(ids: VisageSlots, map: VisageLookup, sets: Pick<ReadonlyMap<string, VisageSet>, 'get'>): VisageSetStatus[] {
   const counts = new Map<string, number>()
   ids.forEach((id, i) => {
@@ -56,10 +57,11 @@ export function activeVisageSets(ids: VisageSlots, map: VisageLookup, sets: Pick
   return [...counts]
     .map(([id, count]) => {
       const set = sets.get(id)!
-      return { set, count, effects: set.effects.filter((e) => e.pieces <= count) }
+      const effects = set.effects.filter((e) => e.pieces <= count)
+      return { set, tier: Math.max(0, ...effects.map((e) => e.pieces)), effects }
     })
     .filter((s) => s.effects.length)
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => b.tier - a.tier)
 }
 
 export type VisageBonusType = '傷害' | '物理' | '全屬性' | '火' | '水' | '雷' | '冰' | '龍' | '奧義' | '奧義蓄能' | '會心'
